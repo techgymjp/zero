@@ -96,6 +96,6 @@ export class TouchControls {
   setCounts(bombs) {
     if (bombs !== this._b) { this._b = bombs; const e = this.root.querySelector('#bombCnt'); e.textContent = '×' + bombs; e.parentNode.classList.toggle('empty', bombs === 0); }
   }
-  setLand(on) { if (on !== this._land) { this._land = on; this.root.querySelector('#landBtn').style.display = on ? '' : 'none'; } }
+  setLand(on) { if (on !== this._land) { this._land = on; this.root.querySelector('#landBtn').style.display = on ? 'block' : 'none'; } }
   show(on) { this.root.style.display = on ? '' : 'none'; }
 }
