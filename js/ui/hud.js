@@ -122,10 +122,12 @@ export class HUD {
     }
     // 画面外なら画面の縁で止める
     const ex = clamp(sp[0], 4, this.W - 4), ey = clamp(sp[1], 4, this.H - 4);
-    const y0 = y + 24;
-    if (ey > y0 + 4 || Math.abs(ex - x) > 4) {
+    // 点線は機体の腹（爆弾の位置）から落下地点へ。機体が画面外のときは照準の下から
+    const pb = this.project(_w.copy(pl.pos).addScaledVector(pl.up, -1.0));
+    const [x0, y0] = pb || [x, y + 24];
+    if (Math.hypot(ex - x0, ey - y0) > 6) {
       c.strokeStyle = 'rgba(110,255,120,0.85)'; c.lineWidth = 2; c.setLineDash([6, 6]); // 爆弾ボタンと同じ緑
-      c.beginPath(); c.moveTo(x, y0); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
     }
     if (!onScreen) return;
     const agl = pl.pos.y - g.terrain.groundAt(pl.pos.x, pl.pos.z);
