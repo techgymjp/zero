@@ -265,6 +265,7 @@ export class Game {
     pl.pos.copy(pos); pl.vel.copy(ak.vel);
     const fl = pl.brain;
     fl.gear = true; fl.onGround = { kind: 'deck', ship: ak }; fl.groundYaw = Math.atan2(ak.fwd.x, ak.fwd.z); fl.arrest = false;
+    fl.deckLocal = null; fl.deckShip = null; // 前回の発艦時の甲板位置が残っていると、そこへ引き戻されて海に落ちる
     pl.throttle = 0;
     this.message(t('着艦'), 'info');
     if (this.hist && this.recall && this.state === 'play') setTimeout(() => this.finish(true), 2500);

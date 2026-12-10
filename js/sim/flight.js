@@ -150,7 +150,7 @@ export class PlayerFlight {
     const ac = this.ac, g = this.game;
     const surf = this.surfaceAt(ac.pos.x, ac.pos.z);
     const ship = surf.ship;
-    if (surf.kind === 'water') { this.onGround = null; return; }
+    if (surf.kind === 'water') { this.onGround = null; this.deckLocal = null; this.deckShip = null; return; } // 甲板端から滑り落ちたときも甲板上の位置を残さない
     const base = ship ? ship.vel : _w.set(0, 0, 0);
     const rel = _v.copy(ac.vel).sub(base); rel.y = 0;
     let vs = rel.length();
