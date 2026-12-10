@@ -128,6 +128,8 @@ export function wingGeometry(sections, { mirror = true, camber = 0.012 } = {}) {
     for (let j = 0; j < M - 1; j++) side > 0 ? idx.push(last + j, ci, last + j + 1) : idx.push(last + j, last + j + 1, ci);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    // 面の向きをそろえる（上面の法線が上を向くように）: 上下で塗り分ける機体の主翼で、上面に下面色が付かないように
+    for (let k = 0; k < idx.length; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; }
     g.setIndex(idx); g.computeVertexNormals();
     geos.push(g);
   }

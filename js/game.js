@@ -275,7 +275,7 @@ export class Game {
     // 爆弾・弾薬・機体修理
     pl.hp = pl.maxHp; pl.onFire = false;
     if (pl.smoke) { pl.smoke.dead = true; pl.smoke = null; }
-    pl.ammo = pl.spec.guns.map(g => (g.ammo === 'mg20' ? 250 : 400) * g.pos.length);
+    pl.ammo = pl.guns.map(g => (g.ammoMax ?? (g.ammo === 'mg20' ? 250 : 400)) * g.pos.length);
     for (const s of pl.model.userData.stores) if (!s.parent) pl.model.add(s);
     this.message(t('補給完了'), 'info');
     this.pendingWingmen = true;

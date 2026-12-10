@@ -206,12 +206,20 @@ export class HUD {
   }
 
   // 史実モード: 帰投命令が出たら赤城への矢印と距離を出す
+  // 史実モード: 残弾（7.7mm・20mm）、弾切れ・帰投命令のときは赤城への案内
   drawRecall() {
     const g = this.game, pl = g.player;
-    if (!g.recall || !g.akagi || pl.brain.onGround) return;
-    const c = this.ctx, d = pl.pos.distanceTo(g.akagi.pos);
-    const blink = Math.floor(performance.now() / 500) % 2 === 0;
     const ty = this.H - (this.portrait ? 150 : 30);
+    const fs = this.compact ? 16 : 14;
+    const am = pl.guns.map((gun, i) => [gun.ammo, pl.ammo[i]]);
+    const n77 = am.filter(a => a[0] === 'mg77').reduce((s, a) => s + a[1], 0), n20 = am.filter(a => a[0] === 'mg20').reduce((s, a) => s + a[1], 0);
+    this.text(t('7.7mm {a}  20mm {b}', { a: n77, b: n20 }), this.W / 2, ty - (this.compact ? 26 : 22), n20 ? '#e8e2cc' : '#ffb0a0', fs, 'center', true);
+    const empty = n77 + n20 === 0;
+    if (empty && !this._noAmmo) g.message(t('機銃弾切れ — 赤城へ帰還せよ'), 'big');
+    this._noAmmo = empty;
+    if ((!g.recall && !empty) || !g.akagi || pl.brain.onGround) return;
+    const d = pl.pos.distanceTo(g.akagi.pos);
+    const blink = Math.floor(performance.now() / 500) % 2 === 0;
     if (blink) this.text(t('赤城へ帰投 {d}km', { d: (d / 1000).toFixed(1) }), this.W / 2, ty, '#9fd0ff', this.compact ? 18 : 16, 'center', true);
   }
 

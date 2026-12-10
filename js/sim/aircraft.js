@@ -8,6 +8,11 @@ const G = 9.81;
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _u = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0);
 
+// 零戦二一型の史実の武装（史実モードのプレイヤー機）: 九七式7.7mm機銃（機首・各680発、毎秒約15発）と九九式20mm機銃（主翼・各60発、毎秒約8.5発）
+export const ZERO_HIST_GUNS = [
+  { ammo: 'mg77', rate: 15, ammoMax: 680, pos: [[0.18, 0.7, 3.6], [-0.18, 0.7, 3.6]] },
+  { ammo: 'mg20', rate: 8.5, ammoMax: 60, pos: [[2.3, -0.17, 1.5], [-2.3, -0.17, 1.5]] },
+];
 export const TYPES = {
   zero: { name: '零戦', side: 'jp', hp: 60, radius: 5.5, maxG: 6.5, cruise: 165, maxSpeed: 215, minSpeed: 45, roll: 3.2,
     guns: [{ ammo: 'mg20', rate: 8.5, pos: [[0.22, 0.74, 3.7], [-0.22, 0.74, 3.7]] }], score: 0 }, // 機銃は20mmのみ（照準線に沿って機首上部から発射）
@@ -44,8 +49,10 @@ export class Aircraft {
     this.isPlayer = !!opts.isPlayer;
     this.name = opts.name || this.spec.name;
     this.trigger = { mg: false, cannon: false };
-    this.gunAcc = this.spec.guns.map(() => 0);
-    this.ammo = this.spec.guns.map(g => (g.ammo === 'mg20' ? 250 : 400) * g.pos.length);
+    // 史実モードのプレイヤー機（零戦二一型）は史実の武装: 機首の7.7mm機銃2挺（各680発）＋主翼の20mm機銃2挺（各60発）
+    this.guns = this.isPlayer && game.hist && type === 'zero' ? ZERO_HIST_GUNS : this.spec.guns;
+    this.gunAcc = this.guns.map(() => 0);
+    this.ammo = this.guns.map(g => (g.ammoMax ?? (g.ammo === 'mg20' ? 250 : 400)) * g.pos.length);
     this.lastAttacker = null;
     this.smoke = null; this.onFire = false;
     this.propSpin = 0; this.throttle = 0.8;
@@ -137,7 +144,7 @@ export class Aircraft {
 
   fireGuns(dt) {
     const g = this.game;
-    this.spec.guns.forEach((gun, i) => {
+    this.guns.forEach((gun, i) => {
       const on = this.trigger.mg;
       if (!on || this.ammo[i] <= 0) { this.gunAcc[i] = Math.min(this.gunAcc[i], 0.99); return; }
       this.gunAcc[i] += dt * gun.rate;
@@ -146,7 +153,7 @@ export class Aircraft {
         this.gunAcc[i] -= 1;
         for (const lp of gun.pos) {
           if (this.ammo[i] <= 0) break;
-          if (!this.isPlayer) this.ammo[i]--; // プレイヤーの機銃弾は無限
+          if (!this.isPlayer || g.hist) this.ammo[i]--; // もしもモードのプレイヤーは弾数無限
           const wp = _v.set(lp[0], lp[1], lp[2]).applyQuaternion(this.quat).add(this.pos);
           // 照準線上 300m に収束
           const conv = _w.copy(this.pos).addScaledVector(this.fwd, 300).addScaledVector(this.up, 0.6);
@@ -181,7 +188,7 @@ export class Aircraft {
     } else {
       if (this.brain) this.brain.update(dt);
       if (this.removed) return;
-      if (this.spec.guns.length) this.fireGuns(dt);
+      if (this.guns.length) this.fireGuns(dt);
       // 地面衝突
       if (!this.isPlayer) {
         const gh = g.terrain.groundAt(this.pos.x, this.pos.z);

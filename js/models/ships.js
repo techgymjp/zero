@@ -153,6 +153,25 @@ export function buildBattleship(spec) {
   b.box(B * 0.34, 4, L * 0.06, C.sup, 0, yM + 7, L * 0.13);
   b.cyl(2.6, 2.6, 4, 12, C.sup, 0, yM + 11, L * 0.155); // 司令塔
   b.box(B * 0.55, 0.4, 7, C.sup, 0, yM + 9.2, L * 0.15); // 艦橋ウイング
+  // 艦橋の窓（前面と側面の黒い帯）
+  b.box(B * 0.345, 0.9, 0.2, '#141618', 0, yM + 8.2, L * 0.16 + 0.1);
+  for (const s2 of [1, -1]) b.box(0.2, 0.9, L * 0.05, '#141618', s2 * B * 0.172, yM + 8.2, L * 0.13);
+  b.box(B * 0.3, 2.4, 5, C.sup, 0, yM + 10.4, L * 0.135); // 艦橋上部（航海艦橋）
+  b.box(B * 0.302, 0.7, 0.2, '#141618', 0, yM + 10.8, L * 0.135 + 2.55);
+  // 探照灯台（煙突まわり）
+  for (const s2 of [1, -1]) { b.box(3, 0.3, 3, C.sup, s2 * 3.2, yM + 13, -L * 0.005); b.cyl(0.7, 0.7, 1.1, 8, C.top, s2 * 3.2, yM + 13.7, -L * 0.005, Math.PI / 2, 0, 0); }
+  // 艦載艇用クレーン（舷側の左右1基ずつ）
+  for (const s2 of [1, -1]) {
+    const cx = s2 * B * 0.27, cz = -L * 0.06;
+    b.cyl(0.5, 0.6, 10, 8, C.sup, cx, yM + 6, cz);
+    b.between([cx, yM + 10.5, cz], [cx + s2 * 2, yM + 13, cz - 11], 0.3, C.sup, 4);
+  }
+  // 舷側の舷窓列
+  for (let i = 0; i < 22; i++) for (const s2 of [1, -1]) {
+    const z = -L * 0.38 + i * L * 0.034, hb = h.hbAt(z);
+    if (hb < B * 0.4) continue;
+    b.box(0.1, 0.35, 0.35, '#1a1c1e', s2 * (hb + 0.03), D(z / L) - 1.6, z);
+  }
   b.box(B * 0.58, 3, L * 0.2, C.sup, 0, yM + 1.5, -L * 0.03); // 端艇甲板
   for (let i = 0; i < 4; i++) for (const s of [1, -1]) boat(b, s * B * 0.17, yM + 3, -L * 0.07 + i * 7, 9);
   // 副砲 (5インチ/51 ケースメイト) と高角砲 (5インチ/25)
@@ -213,6 +232,9 @@ function deckTexture(kind, W, Lm) {
     x.font = `bold ${px(16)}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText({ akagi: 'ア', kaga: 'カ', soryu: 'サ', hiryu: 'ヒ', shokaku: 'シ', zuikaku: 'ズ' }[kind], 0, 0); x.restore();
     for (const d of [55, 70]) { x.fillRect(20, px(d), 216, 3); }
+    // エレベーター（3基）
+    x.strokeStyle = 'rgba(40,28,15,0.75)'; x.lineWidth = 4;
+    for (const f of [0.22, 0.5, 0.8]) x.strokeRect(78, px(Lm * f) - px(6), 100, px(12));
   } else {
     x.fillRect(4, 0, 3, 2048); x.fillRect(249, 0, 3, 2048);
     for (let i = 0; i < 40; i++) x.fillRect(126, px(10 + i * 7), 4, px(4));
@@ -220,6 +242,9 @@ function deckTexture(kind, W, Lm) {
     x.font = `bold ${px(14)}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.save(); x.translate(128, px(22)); x.rotate(Math.PI); x.fillText(name, 0, 0); x.restore();
     x.fillText(name, 128, 2048 - px(22));
+    // エレベーター
+    x.strokeStyle = 'rgba(25,25,25,0.8)'; x.lineWidth = 4;
+    for (const f of [0.3, 0.72]) x.strokeRect(70, px(Lm * f) - px(7), 116, px(14));
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;

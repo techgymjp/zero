@@ -202,8 +202,8 @@ export function torpedoMesh() {
 }
 export { bombMesh };
 
-function finSections(h, root, tip, zq) {
-  return taperedSections({ span: h * 2, rootChord: root, tipChord: tip, zq0: zq, y0: 0, tRoot: 0.1, tTip: 0.08, roundTip: 0.35, n: 4 });
+function finSections(h, root, tip, zq, sweepQ = 0, roundTip = 0.35) {
+  return taperedSections({ span: h * 2, rootChord: root, tipChord: tip, zq0: zq, y0: 0, tRoot: 0.1, tTip: 0.08, roundTip, sweepQ, n: 6 });
 }
 
 // ---- 零式艦上戦闘機二一型 ----
@@ -220,7 +220,7 @@ export function buildZero({ code = DECAL.AI101, leader = false, bombs = false } 
   // 主翼・尾翼
   b.add(wingGeometry(taperedSections({ span: 12, rootChord: 2.55, tipChord: 1.4, zq0: 0.55, y0: -0.4, dihedral: 6 * D, tRoot: 0.15, tTip: 0.09, roundTip: 0.13, s0: 0.25, sweepQ: 0.02 })), AME);
   b.add(wingGeometry(taperedSections({ span: 4.8, rootChord: 1.3, tipChord: 0.8, zq0: -3.9, y0: 0.08, tRoot: 0.1, tTip: 0.08, roundTip: 0.35, n: 4 })), AME);
-  const fin = wingGeometry(finSections(1.45, 1.45, 0.7, -3.85), { mirror: false });
+  const fin = wingGeometry(finSections(1.4, 1.75, 0.5, -3.7, 0.42, 0.55), { mirror: false }); // 前縁が後退し上端が丸い
   b.add(fin, AME, mat4(0, 0.25, 0, 0, 0, Math.PI / 2));
   // 20mm機銃 銃身
   for (const s of [1, -1]) b.zcyl(0.035, 0.035, 0.5, 6, '#222', s * 2.3, -0.17, 1.25);
@@ -300,10 +300,12 @@ export function buildZero({ code = DECAL.AI101, leader = false, bombs = false } 
 export function buildP40() {
   const OD = { top: '#545a3b', bottom: '#8c8f88' };
   const b = new Builder();
-  b.add(latheZ([[5.0, 0], [4.86, 0.14], [4.62, 0.27], [4.55, 0.3]], 12), '#3a3d2c');
-  b.add(latheZ([[4.55, 0.38], [4.2, 0.46], [3.6, 0.53], [2.8, 0.58], [2.0, 0.6], [1.0, 0.62], [0, 0.6], [-1, 0.54], [-2, 0.44], [-3, 0.31], [-4, 0.17], [-4.62, 0.05]], 16, 1.15), OD, null, { split: 0.05 });
-  b.sphere(1, OD.bottom, 0, -0.52, 3.2, 0.42, 0.42, 1.2, 10); // あご下ラジエーター
-  b.cyl(0.3, 0.3, 0.06, 10, '#111', 0, -0.52, 4.25, Math.PI / 2, 0, 0);
+  b.add(latheZ([[5.15, 0], [5.0, 0.1], [4.78, 0.2], [4.6, 0.26]], 12), '#3a3d2c'); // 尖ったスピナー
+  b.add(latheZ([[4.6, 0.27], [4.3, 0.34], [3.8, 0.42], [3.0, 0.5], [2.2, 0.56], [1.2, 0.6], [0.2, 0.6], [-1, 0.54], [-2, 0.44], [-3, 0.31], [-4, 0.17], [-4.62, 0.05]], 16, 1.18), OD, null, { split: 0.05 });
+  // あご下の大きなラジエーター（P-40 の特徴）
+  b.sphere(1, OD.bottom, 0, -0.5, 3.05, 0.4, 0.5, 1.35, 12);
+  b.add(new THREE.CylinderGeometry(0.33, 0.33, 0.06, 14), '#111', mat4(0, -0.55, 4.22, Math.PI / 2 - 0.25, 0, 0, 1, 1, 1.25));
+  b.box(0.06, 0.5, 0.9, OD.bottom, 0, -0.62, 3.1); // 仕切り板
   b.sphere(1, OD.top, 0, 0.5, -1.6, 0.28, 0.3, 1.6, 10);
   for (const s of [1, -1]) for (let i = 0; i < 6; i++) b.box(0.05, 0.05, 0.12, '#2b2118', s * 0.5, 0.12, 3.6 - i * 0.18);
   b.add(wingGeometry(taperedSections({ span: 11.38, rootChord: 2.65, tipChord: 1.25, zq0: 0.85, y0: -0.48, dihedral: 6 * D, tRoot: 0.15, tTip: 0.09, roundTip: 0.1, s0: 0.25, sweepQ: 0.04 })), OD);
@@ -319,7 +321,7 @@ export function buildP40() {
     if (s > 0) b.decal(DECAL.STAR, 1.25, 1.25, mat4(s * 3.9, y + 0.14, 0.65, -Math.PI / 2, 0, s * 6 * D, 1, 1, 1, 'ZYX'));
     else b.decal(DECAL.STAR, 1.25, 1.25, mat4(s * 3.9, y - 0.1, 0.65, Math.PI / 2, 0, s * 6 * D, 1, 1, 1, 'ZYX'));
   }
-  return finishFighter(b, 1.55, 3, 4.6, 0.6, false, OD.top, {
+  return finishFighter(b, 1.55, 3, 4.75, 0.6, false, OD.top, {
     ail: { x: 4.3, y: -0.48 + Math.tan(6 * D) * 4.3, z: -0.05, w: 1.7, t: 0.05, d: 0.42, dih: 6 * D },
     el: { x: 1.05, y: 0.05, z: -4.35, w: 1.6, t: 0.05, d: 0.5 },
     rud: { y: 1.05, z: -4.65, t: 0.05, h: 1.3, d: 0.55 },

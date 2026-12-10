@@ -54,7 +54,7 @@ const EN = {
   '戦艦オクラホマ 魚雷多数を受け転覆': 'USS Oklahoma capsizes after many torpedo hits',
   '標的艦ユタ 転覆': 'USS Utah capsizes',
   '戦艦 {a}/8': 'BB {a}/8', '地上撃破 {g}  撃墜 {k}': 'Ground {g}  Kills {k}', '戦艦 撃沈・着底 {n} / 8': 'Battleships sunk {n} / 8',
-  '地上撃破 {g}': 'Ground kills {g}', '撃墜 {k}': 'Air kills {k}', '赤城へ帰投 {d}km': 'Return to Akagi {d} km',
+  '地上撃破 {g}': 'Ground kills {g}', '撃墜 {k}': 'Air kills {k}', '赤城へ帰投 {d}km': 'Return to Akagi {d} km', '7.7mm {a}  20mm {b}': '7.7mm {a}  20mm {b}',
   '作戦完了 — 赤城に帰投': 'Mission complete — back aboard Akagi', '今回': 'You', '史実': 'History',
   '戦艦 撃沈・着底': 'Battleships sunk', '4隻（ほか4隻損傷）': '4 (4 more damaged)', '米軍機 撃破（攻撃隊全体）': 'US aircraft destroyed (all units)',
   '188機': '188', '日本側 航空機の損失': 'Japanese aircraft lost', '29機': '29', '地上撃破（小隊長機）': 'Ground kills (you)',
@@ -94,7 +94,7 @@ const HTML_EN = {
   brief: `<h2>Orders — 7 December 1941 (Hawaii time)</h2>
     <p>The Striking Force is about 230 nautical miles north of Oahu. Vice Admiral Chuichi Nagumo's First Air Fleet is built around six carriers: Akagi, Kaga, Soryu, Hiryu, Shokaku and Zuikaku.</p>
     <p>At 06:00 local time the first wave of 183 aircraft took off, led by Commander Mitsuo Fuchida of Akagi: 43 Zeros, 89 Type 97 carrier attack planes (49 level bombers, 40 torpedo bombers) and 51 Type 99 dive bombers.</p>
-    <p><b>You lead a section of Akagi's fighter group.</b> The Zero Model 21 carries no bombs. Escort the strike, shoot down any US fighters that get airborne, then strafe the parked aircraft on the airfields (Hickam, Wheeler, Kaneohe, Ewa and others).</p>
+    <p><b>You lead a section of Akagi's fighter group.</b> The Zero Model 21 carries no bombs; it is armed with two 7.7 mm cowl guns (680 rounds each) and two 20 mm wing cannon (60 rounds each). Land on Akagi to rearm when you run out. Escort the strike, shoot down any US fighters that get airborne, then strafe the parked aircraft on the airfields (Hickam, Wheeler, Kaneohe, Ewa and others).</p>
     <p>The torpedo and dive bombers attack the battleships. No US carriers are in port.</p>
     <p>After the second wave you will be recalled. <b>Land on Akagi to complete the mission.</b></p>
     <button class="btn" id="briefGo">Take off</button>`,
@@ -137,14 +137,14 @@ const HTML_EN = {
     <ul>
       <li>Distances and time are shortened (the Striking Force sits off Oahu's north shore and the clock runs fast).</li>
       <li>Far fewer aircraft. Ships and aircraft are simplified models.</li>
-      <li>The Zero fires only its 20 mm cannon, with unlimited ammunition.</li>
+      <li>In the What-if mode the Zero fires only its 20 mm cannon with unlimited ammunition (Historical mode: two 7.7 mm and two 20 mm guns with limited ammunition).</li>
     </ul>
     <button class="btn" id="histdocClose">Close</button>`,
   help: `<h2>How to play</h2>
     <h3>Mission</h3>
     <p>December 7, 1941, 07:40 local time. You are a <b>section leader</b> of the carrier <b>Akagi</b>'s fighter unit. Take off from Akagi's deck and lead your two wingmen to Pearl Harbor. The first wave flies from over <b>Kahuku Point</b>, down the <b>west coast</b>, turns northeast at <b>Barbers Point</b> and strikes the harbor (the yellow dotted line on the map points from Akagi to Pearl Harbor).</p>
     <p class="warn">In this game the US forces are on alert: anti-aircraft fire is ready, and interceptors keep taking off from every airfield and from <b>three US carriers</b> patrolling south of Pearl Harbor (400 US aircraft in total).</p>
-    <p><b>Historical mode</b>: close to the real attack. The Striking Force is north of Oahu, the US carriers are away and few fighters get airborne. Your Zero carries no bombs: escort the strike and strafe the airfields. Follow the day from "To, to, to" and "Tora! Tora! Tora!" through the second wave to the recall, then land on Akagi to complete the mission. The US ship in your gunsight is labeled with its name.</p>
+    <p><b>Historical mode</b>: close to the real attack. The Striking Force is north of Oahu, the US carriers are away and few fighters get airborne. Your Zero carries no bombs and has its historical guns (two 7.7 mm, two 20 mm with 60 rounds each), so ammunition is limited: escort the strike and strafe the airfields. Follow the day from "To, to, to" and "Tora! Tora! Tora!" through the second wave to the recall, then land on Akagi to complete the mission. The US ship in your gunsight is labeled with its name.</p>
     <p><b>Victory: sink all 8 battleships and 3 carriers.</b> Further strike waves (B5N Kates and D3A Vals) arrive as reinforcements.</p>
     <h3>Controls</h3>
     <ul>
