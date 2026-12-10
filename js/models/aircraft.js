@@ -162,6 +162,25 @@ function pilot(b, y, z, style = 'jp') {
 }
 
 // 操縦翼面（エルロン・昇降舵・方向舵）を別メッシュで
+// 丸みのある方向舵（零戦）: 蝶番線から後方へ。後縁の下部は直線、上端と後縁上部は丸く垂直尾翼の輪郭につながる
+function rudderShape(r, color) {
+  const h = r.h, d = r.d, sh = new THREE.Shape();
+  sh.moveTo(0, -h / 2);
+  sh.lineTo(d * 0.78, -h / 2);
+  sh.quadraticCurveTo(d * 1.02, -h * 0.42, d, -h * 0.18);
+  sh.lineTo(d * 0.96, h * 0.12);
+  sh.quadraticCurveTo(d * 0.86, h * 0.42, d * 0.45, h * 0.5);
+  sh.quadraticCurveTo(d * 0.15, h * 0.53, 0, h * 0.5);
+  sh.lineTo(0, -h / 2);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: r.t, bevelEnabled: false, curveSegments: 8 });
+  geo.rotateY(Math.PI / 2); geo.translate(-r.t / 2, 0, 0); // 形の x（後方への距離）→ -z、厚みは x 方向
+  geo.scale(1, 1, 1);
+  const bb = new Builder(); bb.add(geo, color);
+  // 羽布張りの骨（リブ）
+  for (let k = 1; k <= 4; k++) bb.box(r.t * 1.15, 0.015, d * 0.8, '#a9a58a', 0, -h / 2 + h * k / 5, -d * 0.42);
+  return bb.build(MAT.vehicle);
+}
+
 function addControls(g, c, color) {
   const mk = (w, h, d, zOff) => {
     const geo = new THREE.BoxGeometry(w, h, d); geo.translate(0, 0, -d / 2 + zOff);
@@ -175,7 +194,7 @@ function addControls(g, c, color) {
   ctrl.ailL.children[0].rotation.order = ctrl.ailR.children[0].rotation.order = 'XYZ';
   ctrl.elL = piv(c.el.x, c.el.y, c.el.z, mk(c.el.w, c.el.t, c.el.d, 0));
   ctrl.elR = piv(-c.el.x, c.el.y, c.el.z, mk(c.el.w, c.el.t, c.el.d, 0));
-  ctrl.rud = piv(0, c.rud.y, c.rud.z, mk(c.rud.t, c.rud.h, c.rud.d, 0));
+  ctrl.rud = piv(0, c.rud.y, c.rud.z, c.rud.round ? rudderShape(c.rud, color) : mk(c.rud.t, c.rud.h, c.rud.d, 0));
   return ctrl;
 }
 
@@ -276,7 +295,7 @@ export function buildZero({ code = DECAL.AI101, leader = false, bombs = false } 
   const ctrl = addControls(g, {
     ail: { x: 4.55, y: -0.4 + Math.tan(6 * D) * 4.55, z: -0.36, w: 1.9, t: 0.05, d: 0.42, dih: 6 * D },
     el: { x: 1.25, y: 0.08, z: -4.2, w: 1.9, t: 0.05, d: 0.48 },
-    rud: { y: 0.98, z: -4.42, t: 0.05, h: 1.25, d: 0.52 },
+    rud: { y: 0.98, z: -4.42, t: 0.05, h: 1.3, d: 0.6, round: true },
   }, AME);
   const gb = new Builder();
   for (const s of [1, -1]) gearLeg(gb, s * 1.75, 1.05, 1.35, 0.3, '#888', -0.42);
@@ -427,7 +446,19 @@ export function buildVal() {
   glass.scale.set(0.37, 0.42, 2.1); glass.position.set(0, 0.62, 0.2); g.add(glass);
   const prop = addProp(g, 4.8, 1.6, 3);
   const bomb = bombMesh(1.75, 0.2); bomb.position.set(0, -0.95, 0.6); g.add(bomb);
-  g.userData = { prop, body, stores: [bomb], propR: 1.6 };
+  // ダイブブレーキ: 主翼下面、主脚の外側に左右1枚ずつ。孔の開いた板で、急降下中は下へ90度開く
+  const brakes = [];
+  for (const s of [1, -1]) {
+    const bb = new Builder();
+    bb.box(1.6, 0.32, 0.035, '#a9a68b', 0, -0.16, 0);
+    for (let k = 0; k < 7; k++) bb.box(0.12, 0.14, 0.04, '#2a2a26', -0.66 + k * 0.22, -0.17, 0); // 孔
+    const piv = new THREE.Group();
+    const x = s * 3.0, y = -0.45 + Math.tan(6 * D) * 3.0 - 0.17;
+    piv.position.set(x, y, 0.95); piv.rotation.z = s * 6 * D;
+    const plate = bb.build(MAT.vehicle); plate.rotation.x = Math.PI / 2; // 格納時は翼下面に沿って倒す
+    piv.add(plate); g.add(piv); brakes.push(plate);
+  }
+  g.userData = { prop, body, stores: [bomb], propR: 1.6, brakes };
   return g;
 }
 

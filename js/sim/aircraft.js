@@ -205,6 +205,12 @@ export class Aircraft {
       cs.elL.children[0].rotation.x = cs.elR.children[0].rotation.x = p * 0.4;
       cs.rud.children[0].rotation.y = y * 0.4;
     }
+    // 九九艦爆のダイブブレーキ: 急降下中だけ開く
+    const br = this.model.userData.brakes;
+    if (br) {
+      const open = this.brain && this.brain.diving && this.brain.phase !== 'egress' ? 0 : Math.PI / 2;
+      for (const p of br) p.rotation.x += (open - p.rotation.x) * Math.min(1, dt * 4);
+    }
     const pr = this.model.userData.prop;
     if (pr) {
       this.propSpin += dt * (40 + this.throttle * 120);
