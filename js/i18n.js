@@ -43,6 +43,23 @@ const EN = {
   'コピーしました': 'Copied',
   '爆弾切れ — 赤城へ帰還せよ': 'Out of bombs — return to Akagi', '機銃弾切れ — 赤城へ帰還せよ': 'Out of ammo — return to Akagi', '爆弾・機銃弾切れ': 'OUT OF BOMBS & AMMO', '爆弾切れ': 'OUT OF BOMBS', '機銃弾切れ': 'OUT OF AMMO', '爆弾 {b}': 'Bombs {b}',
   '機銃': 'GUN', '加速': 'BOOST', '爆弾': 'BOMB', 'ここをなぞって操縦': 'Drag here to fly',
+  // 史実モード
+  '07:49 総指揮官機「ト・ト・ト…」— 全軍突撃せよ': '07:49 Strike leader: "To, to, to…" — all forces attack',
+  '07:53「トラ・トラ・トラ」— 我奇襲ニ成功セリ': '07:53 "Tora! Tora! Tora!" — surprise achieved',
+  '07:58 真珠湾 各所で対空砲火が始まる': '07:58 Anti-aircraft fire opens up around the harbor',
+  '米陸軍の P-40 が緊急発進': 'US Army P-40s scramble',
+  '08:54 第二次攻撃隊 167機 突入': '08:54 Second wave (167 aircraft) attacks',
+  '攻撃終了 — 全機 赤城へ帰投せよ': 'Attack over — all aircraft return to Akagi',
+  '戦艦アリゾナ 前部弾薬庫が誘爆し爆沈': 'USS Arizona: forward magazine explodes',
+  '戦艦オクラホマ 魚雷多数を受け転覆': 'USS Oklahoma capsizes after many torpedo hits',
+  '標的艦ユタ 転覆': 'USS Utah capsizes',
+  '戦艦 {a}/8': 'BB {a}/8', '地上撃破 {g}  撃墜 {k}': 'Ground {g}  Kills {k}', '戦艦 撃沈・着底 {n} / 8': 'Battleships sunk {n} / 8',
+  '地上撃破 {g}': 'Ground kills {g}', '撃墜 {k}': 'Air kills {k}', '赤城へ帰投 {d}km': 'Return to Akagi {d} km',
+  '作戦完了 — 赤城に帰投': 'Mission complete — back aboard Akagi', '今回': 'You', '史実': 'History',
+  '戦艦 撃沈・着底': 'Battleships sunk', '4隻（ほか4隻損傷）': '4 (4 more damaged)', '米軍機 撃破（攻撃隊全体）': 'US aircraft destroyed (all units)',
+  '188機': '188', '日本側 航空機の損失': 'Japanese aircraft lost', '29機': '29', '地上撃破（小隊長機）': 'Ground kills (you)',
+  'ゲームは機数・距離・時間を縮めています。史実の詳細はタイトル画面の「史実解説」へ。': 'The game scales down numbers, distances and time. See "History" on the title screen for details.',
+  '『零戦 真珠湾攻撃』史実モードで出撃！ 戦艦 {bb}/8 撃沈・着底、戦果 {s} 点': 'Flew the historical mission in "Zero: Pearl Harbor"! Battleships sunk {bb}/8, score {s}',
 };
 export function t(key, vars) {
   let s = LANG === 'en' && EN[key] !== undefined ? EN[key] : key;
@@ -58,7 +75,7 @@ const NAMES = {
   '軽巡ローリー': 'Raleigh', '軽巡デトロイト': 'Detroit', '軽巡ヘレナ': 'Helena', '重巡ニューオーリンズ': 'New Orleans',
   '軽巡ホノルル': 'Honolulu', '軽巡セントルイス': 'St. Louis', '空母レキシントン': 'Lexington', '空母サラトガ': 'Saratoga',
   '空母エンタープライズ': 'Enterprise', '重巡インディアナポリス': 'Indianapolis', '重巡シカゴ': 'Chicago', '駆逐艦': 'Destroyer',
-  '空母赤城': 'Akagi', '空母加賀': 'Kaga', '戦艦霧島': 'Kirishima',
+  '空母赤城': 'Akagi', '空母加賀': 'Kaga', '戦艦霧島': 'Kirishima', '空母蒼龍': 'Soryu', '空母飛龍': 'Hiryu', '空母翔鶴': 'Shokaku', '空母瑞鶴': 'Zuikaku', '戦艦比叡': 'Hiei', '重巡利根': 'Tone', '重巡筑摩': 'Chikuma', '軽巡阿武隈': 'Abukuma',
   '駆逐艦フェルプス': 'Phelps', '駆逐艦デューイ': 'Dewey', '駆逐艦ファラガット': 'Farragut', '駆逐艦ハル': 'Hull', '駆逐艦マクドノー': 'MacDonough',
   '駆逐艦ワーデン': 'Worden', '駆逐艦デール': 'Dale', '駆逐艦モナハン': 'Monaghan', '駆逐艦アイルウィン': 'Aylwin',
   '零戦': 'Zero', '九七艦攻': 'B5N Kate', '九九艦爆': 'D3A Val', '小隊長機': 'Leader', '列機1番': 'Wingman 1', '列機2番': 'Wingman 2',
@@ -72,12 +89,62 @@ export function shortName(name) { return LANG === 'en' ? nm(name) : name.replace
 const HTML_EN = {
   lead: 'You lead Akagi\'s fighter section. Destroy the US Pacific Fleet.<br><b>Win: sink 8 battleships and 3 carriers</b>',
   sub: 'December 8, 1941 (Japan time) — December 7 in Hawaii',
-  start: 'SORTIE', how: 'HOW TO PLAY', privacy: 'Privacy policy', adSettings: 'Ad settings', toTitle: 'Back to title', share: 'Share', playLink: '▶ Android app (Google Play)', playTm: 'Google Play and the Google Play logo are trademarks of Google LLC.',
+  start: 'SORTIE', how: 'HOW TO PLAY', privacy: 'Privacy policy', adSettings: 'Ad settings', toTitle: 'Back to title', share: 'Share', histStart: 'HISTORICAL', histDoc: 'History (aircraft, ships, timeline)', playLink: '▶ Android app (Google Play)', playTm: 'Google Play and the Google Play logo are trademarks of Google LLC.',
   shotdown: 'Shot down', respawn: 'Sortie again from Akagi', paused: 'Paused', pauseHint: 'Press P or Esc to resume', resume: 'Resume', again: 'Play again',
+  brief: `<h2>Orders — 7 December 1941 (Hawaii time)</h2>
+    <p>The Striking Force is about 230 nautical miles north of Oahu. Vice Admiral Chuichi Nagumo's First Air Fleet is built around six carriers: Akagi, Kaga, Soryu, Hiryu, Shokaku and Zuikaku.</p>
+    <p>At 06:00 local time the first wave of 183 aircraft took off, led by Commander Mitsuo Fuchida of Akagi: 43 Zeros, 89 Type 97 carrier attack planes (49 level bombers, 40 torpedo bombers) and 51 Type 99 dive bombers.</p>
+    <p><b>You lead a section of Akagi's fighter group.</b> The Zero Model 21 carries no bombs. Escort the strike, shoot down any US fighters that get airborne, then strafe the parked aircraft on the airfields (Hickam, Wheeler, Kaneohe, Ewa and others).</p>
+    <p>The torpedo and dive bombers attack the battleships. No US carriers are in port.</p>
+    <p>After the second wave you will be recalled. <b>Land on Akagi to complete the mission.</b></p>
+    <button class="btn" id="briefGo">Take off</button>`,
+  histdocBody: `<h2>History — the attack on Pearl Harbor</h2>
+    <h3>Timeline (Hawaii time, 7 December 1941)</h3>
+    <ul>
+      <li>06:00 The first wave (183 aircraft) takes off from the Striking Force about 230 nm north of Oahu.</li>
+      <li>07:02 The Army's Opana radar station detects a large formation, but it is taken for B-17s arriving from the mainland.</li>
+      <li>07:15 The second wave (167 aircraft) takes off.</li>
+      <li>07:49 Commander Mitsuo Fuchida orders "To, to, to…" (all forces attack).</li>
+      <li>07:53 He signals "Tora! Tora! Tora!" (surprise achieved). The attack begins at 07:55.</li>
+      <li>08:10 An 800 kg armor-piercing bomb hits USS Arizona; her forward magazine explodes.</li>
+      <li>08:54 The second wave attacks. Nevada tries to leave the harbor and is beached under heavy attack.</li>
+      <li>About 10:00 The attack ends. The Striking Force does not launch a third strike and turns north.</li>
+    </ul>
+    <h3>Forces and results</h3>
+    <ul>
+      <li>Japan: 6 carriers, 2 battleships, 2 heavy cruisers, 1 light cruiser, 9 destroyers and others; 350 aircraft in two waves (183 + 167). Losses: 29 aircraft, 5 midget submarines, 64 killed.</li>
+      <li>United States: all eight battleships in port were damaged; Arizona and Oklahoma were lost, California and West Virginia sank at their moorings (later raised and returned to service). 188 aircraft destroyed. 2,403 killed, military and civilian.</li>
+      <li>The US carriers were away: Enterprise and Lexington were at sea on transport missions, and Saratoga was on the mainland.</li>
+    </ul>
+    <h3>Battleship Row (southeast of Ford Island)</h3>
+    <ul>
+      <li><b>Nevada</b> (BB-36): the only one to get under way; beached off Hospital Point.</li>
+      <li><b>Arizona</b> (BB-39): destroyed by the magazine explosion; 1,177 killed. She still lies in the harbor.</li>
+      <li><b>Tennessee</b> (BB-43) with <b>West Virginia</b> (BB-48) outboard: West Virginia sank after torpedo hits; Tennessee was damaged.</li>
+      <li><b>Maryland</b> (BB-46) with <b>Oklahoma</b> (BB-37) outboard: Oklahoma capsized after many torpedo hits, 429 killed; Maryland was lightly damaged.</li>
+      <li><b>California</b> (BB-44): flooded and settled on the bottom.</li>
+      <li><b>Pennsylvania</b> (BB-38): hit while in Dry Dock No. 1.</li>
+    </ul>
+    <h3>Aircraft</h3>
+    <ul>
+      <li><b>Mitsubishi A6M2 Zero Model 21</b>: Sakae 12 engine (940 hp), about 533 km/h. Two 7.7 mm machine guns and two 20 mm cannon (60 rounds each). Folding wingtips for carrier use. "AI" on the tail marks Akagi's aircraft.</li>
+      <li><b>Nakajima B5N2 Type 97 carrier attack plane</b>: three crew. Type 91 aerial torpedo, or an 800 kg armor-piercing bomb (converted from a battleship shell) for level bombing.</li>
+      <li><b>Aichi D3A1 Type 99 carrier bomber</b>: two-seat dive bomber with fixed landing gear; 250 kg bomb.</li>
+      <li><b>Curtiss P-40B</b>: the Army's front-line fighter. Lieutenants Welch and Taylor took off from Haleiwa and fought the attackers.</li>
+      <li><b>Grumman F4F-3</b>: Navy and Marine carrier fighter (appears in the What-if mode).</li>
+    </ul>
+    <h3>Simplifications in this game</h3>
+    <ul>
+      <li>Distances and time are shortened (the Striking Force sits off Oahu's north shore and the clock runs fast).</li>
+      <li>Far fewer aircraft. Ships and aircraft are simplified models.</li>
+      <li>The Zero fires only its 20 mm cannon, with unlimited ammunition.</li>
+    </ul>
+    <button class="btn" id="histdocClose">Close</button>`,
   help: `<h2>How to play</h2>
     <h3>Mission</h3>
     <p>December 7, 1941, 07:40 local time. You are a <b>section leader</b> of the carrier <b>Akagi</b>'s fighter unit. Take off from Akagi's deck and lead your two wingmen to Pearl Harbor. The first wave flies from over <b>Kahuku Point</b>, down the <b>west coast</b>, turns northeast at <b>Barbers Point</b> and strikes the harbor (the yellow dotted line on the map points from Akagi to Pearl Harbor).</p>
     <p class="warn">In this game the US forces are on alert: anti-aircraft fire is ready, and interceptors keep taking off from every airfield and from <b>three US carriers</b> patrolling south of Pearl Harbor (400 US aircraft in total).</p>
+    <p><b>Historical mode</b>: close to the real attack. The Striking Force is north of Oahu, the US carriers are away and few fighters get airborne. Your Zero carries no bombs: escort the strike and strafe the airfields. Follow the day from "To, to, to" and "Tora! Tora! Tora!" through the second wave to the recall, then land on Akagi to complete the mission. The US ship in your gunsight is labeled with its name.</p>
     <p><b>Victory: sink all 8 battleships and 3 carriers.</b> Further strike waves (B5N Kates and D3A Vals) arrive as reinforcements.</p>
     <h3>Controls</h3>
     <ul>

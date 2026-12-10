@@ -52,7 +52,9 @@ export class Bullets {
         if (segSphere(p0, p1, ac.pos, hr) >= 0) {
           // AI同士の射撃はAI攻撃機に対して弱める（攻撃隊が目標まで届くように）
           const aiVsAi = !ac.isPlayer && !(b.owner && b.owner.isPlayer) && (ac.type === 'kate' || ac.type === 'val');
-          ac.damage(b.a.dmg * (aiVsAi ? 0.4 : 1), b.owner, b.a.explosive);
+          // 史実モード: 味方 AI 機の損害を史実（350機中29機）に近づける
+          const histJp = g.hist && !ac.isPlayer && ac.side === 'jp' && !(b.owner && b.owner.isPlayer);
+          ac.damage(b.a.dmg * (histJp ? 0.15 : aiVsAi ? 0.4 : 1), b.owner, b.a.explosive);
           fx.spark(p1);
           if (b.a.explosive) fx.fire.emit(p1.x, p1.y, p1.z, 0, 0, 0, 0.12, 1.5, 3, [1, 0.8, 0.5, 1], [1, 0.4, 0.1, 0], 0, 0);
           hit = true; break;

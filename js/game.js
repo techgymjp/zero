@@ -11,7 +11,7 @@ import { Ground } from './sim/ground.js';
 import { PlayerFlight } from './sim/flight.js';
 import { Aircraft } from './sim/aircraft.js';
 import { setupShips, spawnWingmen, spawnFirstWave, Director, spawnAircraft } from './mission.js';
-import { KAHUKU_START, ROUTE_WEST } from './world/geo.js';
+import { KAHUKU_START, ROUTE_WEST, ll } from './world/geo.js';
 import { HUD } from './ui/hud.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
@@ -24,13 +24,16 @@ export const DIFFS = {
   easy: { label: '易', playerDmg: 0.5, aaAcc: 0.6, aaDmg: 0.6, aaRate: 0.7, aiAimErr: 14, aiEvade: 0.35, playerFocus: 1.2, shipHp: 0.65, usCap: 9, capN: 2, launchInterval: 50, scrambleInterval: 70, waveFirst: 200, waveInterval: 110, waveSize: 6, lives: 5 },
   // 上手い人でクリア率 10% 前後になるよう、ボットのシミュレーションで調整した値
   normal: { label: '並', playerDmg: 0.21, aaAcc: 0.85, aaDmg: 0.45, aaRate: 1, aiAimErr: 14, aiEvade: 0.55, playerFocus: 0.9, shipHp: 0.85, usCap: 11, capN: 3, launchInterval: 38, scrambleInterval: 50, waveFirst: 240, waveInterval: 120, waveSize: 8, lives: 3, raidQuiet: 45, aiShipDmg: 0.2 },
+  // 史実モード: 米軍は奇襲を受けて迎撃は少数。味方攻撃隊の爆撃・雷撃は史実どおりの威力
+  hist: { label: '史', playerDmg: 0.21, aaAcc: 0.85, aaDmg: 0.45, aaRate: 1, aiAimErr: 14, aiEvade: 0.55, playerFocus: 0.9, shipHp: 0.85, usCap: 3, capN: 0, launchInterval: 1e9, scrambleInterval: 1e9, waveFirst: 1e9, waveInterval: 1e9, waveSize: 0, lives: 3, raidQuiet: 1e9, aiShipDmg: 1 },
   hard: { label: '難', playerDmg: 1.1, aaAcc: 1.1, aaDmg: 1.1, aaRate: 1.3, aiAimErr: 5, aiEvade: 0.8, playerFocus: 0.7, shipHp: 1.3, usCap: 20, capN: 4, launchInterval: 28, scrambleInterval: 38, waveFirst: 280, waveInterval: 140, waveSize: 4, lives: 2 },
 };
 export const US_TOTAL = 400;
 
 export class Game {
   constructor(opts) {
-    this.diff = DIFFS[opts.difficulty || 'normal'];
+    this.hist = opts.mode === 'hist'; // 史実モード
+    this.diff = DIFFS[this.hist ? 'hist' : (opts.difficulty || 'normal')];
     this.state = 'loading';
     this.time = 0; this.missionTime = 0; this.timeScale = 1;
     this.aircraft = []; this.ships = []; this.aa = [];
@@ -106,13 +109,22 @@ export class Game {
     this.state = 'play';
     this.audio.init();
     this.music.start();
-    if (this.isTouch) { this.input.touchUI = new TouchControls(this.input); this.input.touchUI.hud = this.hud; this.hud.forceCompact = true; this.hud.resize(); }
+    if (this.isTouch) { this.input.touchUI = new TouchControls(this.input); this.input.touchUI.hud = this.hud; this.hud.forceCompact = true; this.hud.resize(); if (this.hist) this.input.touchUI.root.querySelector('.tb.bomb').style.display = 'none'; }
     this.spawnPlayer();
     // 第一次攻撃隊はカフク岬上空から西回りルートで進撃
-    const kp = new THREE.Vector3(KAHUKU_START[0], 3000, KAHUKU_START[1]);
-    const kf = new THREE.Vector3(ROUTE_WEST[0][0] - kp.x, 0, ROUTE_WEST[0][1] - kp.z).normalize();
-    spawnFirstWave(this, kp, kf);
-    this.director.initialCAP();
+    if (this.hist) {
+      // 史実: 第一次攻撃隊は機動部隊の上空で集合し、カフク岬からオアフ島中央を南下して真珠湾へ
+      const ak = this.akagi.pos;
+      const kp = new THREE.Vector3(ak.x, 3000, ak.z).addScaledVector(this.akagi.fwd, 2500);
+      const kf = new THREE.Vector3(KAHUKU_START[0] - kp.x, 0, KAHUKU_START[1] - kp.z).normalize();
+      spawnFirstWave(this, kp, kf, [KAHUKU_START, ll(-158.03, 21.50), ll(-158.00, 21.40)]);
+      this.aaFactor = 0;
+    } else {
+      const kp = new THREE.Vector3(KAHUKU_START[0], 3000, KAHUKU_START[1]);
+      const kf = new THREE.Vector3(ROUTE_WEST[0][0] - kp.x, 0, ROUTE_WEST[0][1] - kp.z).normalize();
+      spawnFirstWave(this, kp, kf);
+      this.director.initialCAP();
+    }
     setTimeout(() => this.message(t('赤城より発艦せよ'), 'info'), 1000);
     this.lastFrame = performance.now();
     requestAnimationFrame(() => this.loop());
@@ -121,7 +133,7 @@ export class Game {
   // 空母赤城の甲板（艦尾寄り）から発艦
   // here=true: 撃墜された場所の上空から（リワード広告での復活）
   spawnPlayer(here = false) {
-    const opts = { isPlayer: true, name: '小隊長機', modelOpts: { code: DECAL.AI101, leader: true, bombs: true } };
+    const opts = { isPlayer: true, name: '小隊長機', modelOpts: { code: DECAL.AI101, leader: true, bombs: !this.hist } }; // 史実: 制空隊の零戦は爆弾を積まない
     const ac = new Aircraft(this, 'zero', opts);
     ac.stats = this.stats;
     if (here && this.lastPlayer) {
@@ -160,6 +172,9 @@ export class Game {
 
   // ---- イベント ----
   onAircraftKilled(ac, attacker) {
+    // 史実モードの結果用: 撃墜された米軍機と、失われた味方機（プレイヤー以外）
+    if (ac.side === 'us') this.usAirDown = (this.usAirDown || 0) + 1;
+    else if (!ac.isPlayer) this.jpLost = (this.jpLost || 0) + 1;
     if (ac.side === 'us') {
       this.usLost++;
       if (attacker && attacker.isPlayer) {
@@ -177,6 +192,11 @@ export class Game {
     if (s.isTarget) this.stats.score += byP ? (s.cls === 'CV' ? 1500 : 1200) : 300;
     else if (byP) this.stats.score += 300;
     this.message(t('{n} 撃沈！', { n: shortName(s.name) }), 'big');
+    // 史実モード: 実際の被害を短く添える
+    if (this.hist) {
+      const note = { '戦艦アリゾナ': '戦艦アリゾナ 前部弾薬庫が誘爆し爆沈', '戦艦オクラホマ': '戦艦オクラホマ 魚雷多数を受け転覆', '標的艦ユタ': '標的艦ユタ 転覆' }[s.name];
+      if (note) setTimeout(() => this.message(t(note), 'info'), 1800);
+    }
     if (this.stats.bbSunk >= 8 && this.stats.cvSunk >= 3 && this.state === 'play') setTimeout(() => this.finish(true), 4000);
   }
   onGroundDestroyed(t, owner) {
@@ -189,6 +209,8 @@ export class Game {
     if (surf.kind === 'deck') {
       this.message(t('着艦'), 'info');
       this.stats.score += 200;
+      // 史実モード: 帰投命令のあとに赤城へ着艦すれば作戦完了
+      if (this.hist && this.recall && this.state === 'play') setTimeout(() => this.finish(true), 2500);
     }
   }
   onTakeoff() { if (this.director) this.director.quietT = Math.max(this.director.quietT, this.diff.raidQuiet - 10); }
@@ -245,6 +267,7 @@ export class Game {
     fl.gear = true; fl.onGround = { kind: 'deck', ship: ak }; fl.groundYaw = Math.atan2(ak.fwd.x, ak.fwd.z); fl.arrest = false;
     pl.throttle = 0;
     this.message(t('着艦'), 'info');
+    if (this.hist && this.recall && this.state === 'play') setTimeout(() => this.finish(true), 2500);
   }
 
   rearm() {
@@ -315,7 +338,7 @@ export class Game {
     if (inp.hit('KeyH')) this.ui.toggleHelp();
     if (inp.hit('KeyK')) { const on = this.music.toggle(); this.message(t(on ? 'BGM 入' : 'BGM 切')); this.ui.syncBgm?.(on); }
     if (this.state !== 'play' || !pl || !pl.alive) return;
-    if (inp.hit('KeyB')) this.dropBomb();
+    if (inp.hit('KeyB') && !this.hist) this.dropBomb();
     if (inp.hit('KeyL')) this.autoLand();
     if (this.timeScale > 1 && this.aircraft.some(a => a.alive && a.side === 'us' && a.pos.distanceTo(pl.pos) < 3000)) { this.timeScale = 1; this.message(t('敵機接近'), 'bad'); }
   }

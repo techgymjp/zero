@@ -191,10 +191,12 @@ export function buildBattleship(spec) {
 }
 
 // ============ 空母 ============
+// 第一航空艦隊の空母（甲板の識別文字: ア・カ・サ・ヒ・シ・ズ）
+const JP_CV = ['akagi', 'kaga', 'soryu', 'hiryu', 'shokaku', 'zuikaku'];
 function deckTexture(kind, W, Lm) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 2048;
   const x = c.getContext('2d');
-  const jp = kind === 'akagi' || kind === 'kaga';
+  const jp = JP_CV.includes(kind);
   x.fillStyle = jp ? '#9b7d55' : '#6f6c63'; x.fillRect(0, 0, 256, 2048);
   for (let i = 0; i < 256; i += 4) {
     x.fillStyle = `rgba(${jp ? 60 : 30},${jp ? 40 : 30},20,${0.08 + Math.random() * 0.12})`; x.fillRect(i, 0, 1, 2048);
@@ -209,7 +211,7 @@ function deckTexture(kind, W, Lm) {
     for (let i = 0; i < 12; i++) x.fillRect(126, px(20 + i * 18), 4, px(9)); // 中心線
     x.save(); x.translate(128, px(32)); x.rotate(Math.PI);
     x.font = `bold ${px(16)}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(kind === 'akagi' ? 'ア' : 'カ', 0, 0); x.restore();
+    x.fillText({ akagi: 'ア', kaga: 'カ', soryu: 'サ', hiryu: 'ヒ', shokaku: 'シ', zuikaku: 'ズ' }[kind], 0, 0); x.restore();
     for (const d of [55, 70]) { x.fillRect(20, px(d), 216, 3); }
   } else {
     x.fillRect(4, 0, 3, 2048); x.fillRect(249, 0, 3, 2048);
@@ -229,6 +231,9 @@ export function buildCarrier(kind) {
   const aa = [];
   if (kind === 'akagi') { L = 260.7; B = 31.3; deckL = 249; deckW = 30.5; deckY = 21; C = JP; islandSide = 1; }
   else if (kind === 'kaga') { L = 247.6; B = 32.5; deckL = 248; deckW = 30.5; deckY = 21; C = JP; islandSide = -1; }
+  else if (kind === 'soryu') { L = 227.5; B = 21.3; deckL = 216.9; deckW = 26; deckY = 18; C = JP; islandSide = -1; }
+  else if (kind === 'hiryu') { L = 227.4; B = 22.3; deckL = 216.9; deckW = 27; deckY = 18.5; C = JP; islandSide = 1; }
+  else if (kind === 'shokaku' || kind === 'zuikaku') { L = 257.5; B = 29; deckL = 242.2; deckW = 29; deckY = 20; C = JP; islandSide = -1; }
   else if (kind === 'lex' || kind === 'sara') { L = 270.7; B = 32.3; deckL = 263; deckW = 32; deckY = 18.5; C = US; }
   else { L = 246.7; B = 25.4; deckL = 244; deckW = 26.2; deckY = 17; C = US; }
   const jp = C === JP;
@@ -268,6 +273,17 @@ export function buildCarrier(kind) {
     b.add(new THREE.CylinderGeometry(2.3, 2.3, 70, 12), C.sup, mat4(-B / 2 - 2.5, deckY - 7, -L * 0.1, Math.PI / 2, 0, 0));
     b.add(new THREE.CylinderGeometry(2.3, 2.3, 8, 12), C.sup, mat4(-B / 2 - 3.5, deckY - 9.5, -L * 0.25, 0, 0, -1.2));
     for (let i = 0; i < 5; i++) for (const s of [1, -1]) b.add(new THREE.CylinderGeometry(0.2, 0.25, 9, 6), C.gun, mat4(s * (B / 2 + 3), 7, -L * 0.26 - i * 8, Math.PI / 2, 0, 0));
+  } else if (jp) {
+    // 蒼龍（右舷・前方）・飛龍（左舷・中央）・翔鶴型（右舷・前方）の小型艦橋と、右舷の下向き煙突2本
+    const iz = kind === 'hiryu' ? L * 0.0 : L * 0.17;
+    b.box(4.5, 6, 8, C.sup, ix, deckY + 3, iz);
+    b.box(5.5, 2.2, 5.5, C.sup, ix, deckY + 7, iz + 0.5);
+    tripod(b, ix, iz - 3, deckY + 8, 8, 1.2, C.sup, C.top, 'pole');
+    for (const k of [0, 1]) {
+      const fz = L * (0.02 - k * 0.06);
+      b.add(new THREE.CylinderGeometry(2.4, 2.4, 11, 12), C.sup, mat4(-B / 2 - 1.5, deckY - 6, fz, 0, 0, -1.05));
+      b.add(new THREE.CylinderGeometry(2.1, 2.1, 0.8, 12), '#151515', mat4(-B / 2 - 6.2, deckY - 8.6, fz, 0, 0, -1.05));
+    }
   } else if (kind === 'lex' || kind === 'sara') {
     b.box(6, 10, 22, C.sup, ix, deckY + 5, L * 0.08);
     tripod(b, ix, L * 0.07, deckY + 10, 16, 2.2, C.sup, C.top);

@@ -5,7 +5,7 @@ import { buildBattleship, buildCarrier, buildCruiser, buildDestroyer, buildAux, 
 import { Ship } from './sim/ship.js';
 import { Aircraft } from './sim/aircraft.js';
 import { FighterBrain, BomberBrain } from './sim/ai.js';
-import { fordPt, FORD, DRYDOCKS, AIRFIELDS, KIDO_BUTAI, US_TF, ROUTE_WEST, BARBERS, ll } from './world/geo.js';
+import { fordPt, FORD, DRYDOCKS, AIRFIELDS, KIDO_BUTAI, KIDO_BUTAI_HIST, US_TF, ROUTE_WEST, BARBERS, KAHUKU_START, ll } from './world/geo.js';
 import { DECAL } from './models/aircraft.js';
 import { rand, randSigned, clamp } from './util.js';
 
@@ -110,33 +110,46 @@ export function setupShips(game) {
 
   fitHarborShips(game);
 
-  // ---- 米空母機動部隊（真珠湾南方を哨戒）----
-  const tf = (ox, oz) => circleMover(US_TF.center, US_TF.radius, US_TF.speed, 0.3, ox, oz);
-  const lex = (name, kind, ox, oz) => {
-    const m = buildCarrier(kind);
-    return add({ name, cls: 'CV', side: 'us', target: true, hp: CVHP, model: m, x: 0, z: 0, mover: tf(ox, oz), aa: { heavy: 1.2 * D.aaRate, light: 10 * D.aaRate }, carrier: { deckW: m.deckW, deckL: m.deckL, deckZ: m.deckZ, deckY: m.deckY } });
-  };
-  game.usCarriers = [lex('空母レキシントン', 'lex', 0, 0), lex('空母サラトガ', 'sara', 1600, -700), lex('空母エンタープライズ', 'ent', -1600, -700)];
-  add({ name: '重巡インディアナポリス', cls: 'CA', side: 'us', hp: 340, model: buildCruiser({ L: 186, B: 20, fwd: 2, aft: 1 }), mover: tf(0, 2100), aa: aaCA, x: 0, z: 0 });
-  add({ name: '重巡シカゴ', cls: 'CA', side: 'us', hp: 340, model: buildCruiser({ L: 183, B: 20, fwd: 2, aft: 1 }), mover: tf(0, -2300), aa: aaCA, x: 0, z: 0 });
-  for (const [ox, oz] of [[2300, 1100], [-2300, 1100], [2400, -1600], [-2400, -1600]]) add({ name: '駆逐艦', cls: 'DD', side: 'us', hp: 120, model: buildDestroyer({ funnels: 2 }), mover: tf(ox, oz), aa: aaDD, x: 0, z: 0 });
+  // ---- 米空母機動部隊（真珠湾南方を哨戒）: もしもモードだけ。史実では米空母は真珠湾にいなかった ----
+  game.usCarriers = [];
+  if (!game.hist) {
+    const tf = (ox, oz) => circleMover(US_TF.center, US_TF.radius, US_TF.speed, 0.3, ox, oz);
+    const lex = (name, kind, ox, oz) => {
+      const m = buildCarrier(kind);
+      return add({ name, cls: 'CV', side: 'us', target: true, hp: CVHP, model: m, x: 0, z: 0, mover: tf(ox, oz), aa: { heavy: 1.2 * D.aaRate, light: 10 * D.aaRate }, carrier: { deckW: m.deckW, deckL: m.deckL, deckZ: m.deckZ, deckY: m.deckY } });
+    };
+    game.usCarriers = [lex('空母レキシントン', 'lex', 0, 0), lex('空母サラトガ', 'sara', 1600, -700), lex('空母エンタープライズ', 'ent', -1600, -700)];
+    add({ name: '重巡インディアナポリス', cls: 'CA', side: 'us', hp: 340, model: buildCruiser({ L: 186, B: 20, fwd: 2, aft: 1 }), mover: tf(0, 2100), aa: aaCA, x: 0, z: 0 });
+    add({ name: '重巡シカゴ', cls: 'CA', side: 'us', hp: 340, model: buildCruiser({ L: 183, B: 20, fwd: 2, aft: 1 }), mover: tf(0, -2300), aa: aaCA, x: 0, z: 0 });
+    for (const [ox, oz] of [[2300, 1100], [-2300, 1100], [2400, -1600], [-2400, -1600]]) add({ name: '駆逐艦', cls: 'DD', side: 'us', hp: 120, model: buildDestroyer({ funnels: 2 }), mover: tf(ox, oz), aa: aaDD, x: 0, z: 0 });
+  }
 
   // ---- 第一航空艦隊（機動部隊）----
-  // 機動部隊: 真珠湾へ艦首を向けて前進（艦首方向と地図の点線がそろう）
-  const kd = KIDO_BUTAI, dl = Math.hypot(kd.center[0], kd.center[1]);
-  const dir = [kd.center[0] / dl, kd.center[1] / dl];           // 真珠湾 → 機動部隊 の向き
+  // 機動部隊: 真珠湾へ艦首を向けて前進（艦首方向と地図の点線がそろう）。史実モードは北方から
+  let dir, startDist, stopDist, speed;
+  if (game.hist) { const k = KIDO_BUTAI_HIST, l = Math.hypot(k.dir[0], k.dir[1]); dir = [k.dir[0] / l, k.dir[1] / l]; ({ startDist, stopDist, speed } = k); }
+  else { const kd = KIDO_BUTAI, dl = Math.hypot(kd.center[0], kd.center[1]); dir = [kd.center[0] / dl, kd.center[1] / dl]; ({ startDist, stopDist, speed } = kd); }
   const kbH = Math.atan2(-dir[0], dir[1]);                       // 艦首は真珠湾へ
   const kb = (ox, oz) => (t) => {
-    const dist = Math.max(kd.stopDist, kd.startDist - kd.speed * t);
+    const dist = Math.max(stopDist, startDist - speed * t);
     const ax = dir[0] * dist, az = dir[1] * dist;
     const fx = Math.sin(kbH), fz = -Math.cos(kbH), sx = Math.cos(kbH), sz = Math.sin(kbH);
     return { x: ax + fx * oz + sx * ox, z: az + fz * oz + sz * ox, h: kbH };
   };
   const mk = (name, kind, ox, oz) => { const m = buildCarrier(kind); return add({ name, cls: 'CV', side: 'jp', hp: 9999, model: m, mover: kb(ox, oz), x: 0, z: 0, carrier: { deckW: m.deckW, deckL: m.deckL, deckZ: m.deckZ, deckY: m.deckY } }); };
+  // 空母6隻: 第一航空戦隊（赤城・加賀）・第二航空戦隊（蒼龍・飛龍）・第五航空戦隊（翔鶴・瑞鶴）
   game.akagi = mk('空母赤城', 'akagi', 0, 0);
   mk('空母加賀', 'kaga', -1800, -400);
-  add({ name: '戦艦霧島', cls: 'BB', side: 'jp', hp: 9999, model: buildKongo(), mover: kb(0, 3200), x: 0, z: 0 });
-  for (const ox of [2000, -2000]) add({ name: '駆逐艦', cls: 'DD', side: 'jp', hp: 9999, model: buildDestroyer({ jp: true, L: 118.5, funnels: 2 }), mover: kb(ox, 1500), x: 0, z: 0 });
+  mk('空母蒼龍', 'soryu', 1800, -400);
+  mk('空母飛龍', 'hiryu', 1800, -2600);
+  mk('空母翔鶴', 'shokaku', -1800, -2600);
+  mk('空母瑞鶴', 'zuikaku', -3600, -2800);
+  // 支援部隊・警戒隊
+  add({ name: '戦艦霧島', cls: 'BB', side: 'jp', hp: 9999, model: buildKongo(), mover: kb(-3400, 1800), x: 0, z: 0 });
+  add({ name: '戦艦比叡', cls: 'BB', side: 'jp', hp: 9999, model: buildKongo(), mover: kb(3400, 1800), x: 0, z: 0 });
+  for (const [n, ox] of [['重巡利根', -4200], ['重巡筑摩', 4200]]) add({ name: n, cls: 'CA', side: 'jp', hp: 9999, model: buildCruiser({ L: 189, B: 19.4, fwd: 4, aft: 0, guns: 2, funnels: 1, jp: true }), mover: kb(ox, -1200), x: 0, z: 0 });
+  add({ name: '軽巡阿武隈', cls: 'CL', side: 'jp', hp: 9999, model: buildCruiser({ L: 162, B: 14.2, fwd: 2, aft: 2, guns: 1, funnels: 3, jp: true }), mover: kb(0, 3600), x: 0, z: 0 });
+  for (const ox of [2000, -2000, 5200, -5200]) add({ name: '駆逐艦', cls: 'DD', side: 'jp', hp: 9999, model: buildDestroyer({ jp: true, L: 118.5, funnels: 2 }), mover: kb(ox, ox % 4000 ? -600 : 1500), x: 0, z: 0 });
 }
 
 // ---- 航空機生成 ----
@@ -161,9 +174,9 @@ export function spawnWingmen(game, leader) {
 }
 
 // 第一次攻撃隊（カフク岬上空から西回りルートで進撃）
-export function spawnFirstWave(game, origin, fwd) {
+export function spawnFirstWave(game, origin, fwd, routeOverride) {
   const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
-  const route = ROUTE_WEST.slice(1);
+  const route = routeOverride || ROUTE_WEST.slice(1);
   const at = (dx, dy, dz) => origin.clone().addScaledVector(right, dx).addScaledVector(fwd, dz).add(new THREE.Vector3(0, dy, 0));
   // 雷撃隊（九七艦攻）
   for (let i = 0; i < 8; i++) spawnAircraft(game, 'kate', at(-300 + (i % 4) * 40, -400 - Math.floor(i / 4) * 15, 400 - (i % 4) * 30 - Math.floor(i / 4) * 60), fwd, 100, (a) => new BomberBrain(a, { kind: 'torpedo', route, alt: 2600, pref: 'BB' }), { modelOpts: { torpedo: true } });
@@ -205,8 +218,69 @@ export class Director {
     cap('f4f', US_TF.center[0], US_TF.center[1], 2000, D.capN); // 空母上空
   }
 
+  // ---- 史実モードの時系列（ハワイ時間）----
+  // 攻撃隊（またはプレイヤー）が真珠湾に近づいたら「ト連送」「トラ・トラ・トラ」→ 奇襲開始。
+  // 対空砲火は奇襲直後は沈黙し、数分で応戦が始まる。第二次攻撃隊のあと帰投命令。
+  histUpdate(dt) {
+    const g = this.game, T = g.missionTime;
+    const h = this.h || (this.h = { phase: 0, t: 0, scrambles: 0 });
+    const say = (txt, k = 'big') => g.message(t(txt), k);
+    if (h.phase === 0) {
+      g.aaFactor = 0;
+      const near = g.aircraft.some(a => a.alive && a.side === 'jp' && Math.hypot(a.pos.x, a.pos.z) < 14000);
+      if (near) { h.phase = 1; h.t = T; say('07:49 総指揮官機「ト・ト・ト…」— 全軍突撃せよ'); }
+      return;
+    }
+    if (h.phase === 1 && T > h.t + 6) { h.phase = 2; h.attackT = T; say('07:53「トラ・トラ・トラ」— 我奇襲ニ成功セリ'); }
+    if (h.phase < 2) return;
+    const since = T - h.attackT;
+    // 対空砲火: 奇襲から約1分は沈黙、その後3分ほどで本格的な応戦に
+    g.aaFactor = clamp((since - 60) / 180, 0, 1);
+    if (h.phase === 2 && since > 75) { h.phase = 3; say('07:58 真珠湾 各所で対空砲火が始まる', 'info'); }
+    // 米軍の迎撃は少数（ハレイワ・ホイラーから P-40 が数機だけ上がった）
+    if (since > 150 && h.scrambles < 6) {
+      h.scT = (h.scT ?? 20) - dt;
+      if (h.scT <= 0 && this.usFighterCount() < 3) {
+        h.scT = 70 + rand() * 40;
+        const f = AIRFIELDS.find(a => a.id === (h.scrambles % 2 ? 'wheeler' : 'haleiwa'));
+        const pk = g.ground.takeParked(f.id);
+        if (pk) {
+          h.scrambles++;
+          const rw = f.runways[0], hd = rw.hdg * Math.PI / 180;
+          const d = new THREE.Vector3(Math.sin(hd), 0.12, -Math.cos(hd)).normalize();
+          const p = new THREE.Vector3(rw.c[0] - d.x * rw.len * 0.3, g.terrain.fieldElev[f.id] + 4, rw.c[1] - d.z * rw.len * 0.3);
+          spawnAircraft(g, 'p40', p, d, 55, (a) => new FighterBrain(a, { role: 'cap', home: rw.c }));
+          if (h.scrambles === 1) say('米陸軍の P-40 が緊急発進', 'bad');
+        }
+      }
+    }
+    // 第二次攻撃隊（東から突入）
+    if (h.phase === 3 && since > 420) { h.phase = 4; say('08:54 第二次攻撃隊 167機 突入'); this.spawnSecondWaveHist(); }
+    // 攻撃終了・帰投
+    if (h.phase === 4 && since > 840) { h.phase = 5; g.recall = true; say('攻撃終了 — 全機 赤城へ帰投せよ'); }
+  }
+
+  spawnSecondWaveHist() {
+    const g = this.game;
+    const origin = new THREE.Vector3(...[ll(-157.80, 21.47)].map(([x, z]) => [x, 3000, z])[0]);
+    const target = new THREE.Vector3(0, 0, 0);
+    const fwd = target.clone().sub(origin).setY(0).normalize();
+    const route = [[target.x, target.z]];
+    // 艦爆（急降下）と艦攻（水平爆撃）。第二次攻撃隊に雷撃隊はいなかった
+    for (let i = 0; i < 9; i++) {
+      const p = origin.clone().add(new THREE.Vector3(randSigned() * 400, randSigned() * 100, randSigned() * 400));
+      const val = i < 6;
+      spawnAircraft(g, val ? 'val' : 'kate', p, fwd, 100, (a) => new BomberBrain(a, { kind: 'dive', route, alt: val ? 3200 : 2800, pref: 'BB' }));
+    }
+    for (const f of ['kaneohe', 'bellows', 'hickam']) for (let i = 0; i < 2; i++) {
+      const p = origin.clone().add(new THREE.Vector3(randSigned() * 300, 500, randSigned() * 300));
+      spawnAircraft(g, 'zero', p, fwd, 110, (a) => new FighterBrain(a, { role: 'strafe', field: f, home: AIRFIELDS.find(x => x.id === f).c }), { modelOpts: { code: DECAL.AI1XX } });
+    }
+  }
+
   update(dt) {
     const g = this.game, D = g.diff;
+    if (g.hist) return this.histUpdate(dt);
     // 米空母からの発艦
     this.launchT -= dt;
     if (this.launchT <= 0) {

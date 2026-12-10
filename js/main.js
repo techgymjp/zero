@@ -28,7 +28,7 @@ Ads.onResume = () => { if (audio.ctx && document.visibilityState === 'visible' &
 const shown = (id) => !$(id).classList.contains('hidden');
 // バナーはタイトル・あそびかた・ポーズ・結果画面だけ（プレイ中は出さない）
 function syncBanner() {
-  const menu = !game || shown('title') || shown('pause') || shown('result') || shown('help');
+  const menu = !game || shown('title') || shown('pause') || shown('result') || shown('help') || shown('histdoc');
   Ads.setBanner(menu);
 }
 
@@ -89,7 +89,7 @@ const ui = {
   },
   // ポーズからの再開は全画面広告のあと
   resumeGame() {
-    if (!game || game.state !== 'pause' || busy) return;
+    if (!game || game.state !== 'pause' || busy || shown('brief')) return;
     $('pause').classList.add('hidden');
     syncBanner();
     withInterstitial(() => { game.state = 'play'; game.lastFrame = performance.now(); if (audio.ctx) audio.ctx.resume(); syncBanner(); });
@@ -104,6 +104,7 @@ const ui = {
   showResult(win, s, time, usLeft) {
     hideReward();
     $('respawn').classList.add('hidden');
+    if (game.hist) return ui.showHistResult(win, s, time);
     $('resTitle').textContent = t(win ? '作戦成功 — 米太平洋艦隊 壊滅' : '作戦失敗 — 未帰還');
     const min = Math.floor(time / 60), sec = Math.floor(time % 60);
     const score = s.score + (win ? 5000 : 0);
@@ -125,20 +126,50 @@ const ui = {
     $('result').classList.remove('hidden');
     syncBanner();
   },
+  // 史実モードの結果: 攻撃隊全体の戦果を、実際の真珠湾攻撃と並べて見せる
+  showHistResult(win, s, time) {
+    const g = game;
+    const usAir = g.ground.targets.filter(x => x.kind === 'parked' && !x.alive).length + (g.usAirDown || 0);
+    const jpLost = (g.jpLost || 0) + s.losses;
+    const min = Math.floor(time / 60), sec = Math.floor(time % 60);
+    const score = s.score + (win ? 3000 : 0);
+    const rank = t(score > 9000 ? '撃墜王・金鵄勲章' : score > 6000 ? '殊勲甲' : score > 3000 ? '殊勲乙' : score > 1000 ? '武功抜群' : '奮戦');
+    $('resTitle').textContent = t(win ? '作戦完了 — 赤城に帰投' : '作戦失敗 — 未帰還');
+    $('resBody').innerHTML = `
+      <div class="rank">${rank}</div>
+      <table class="histcmp">
+        <tr><th></th><th>${t('今回')}</th><th>${t('史実')}</th></tr>
+        <tr><td>${t('戦艦 撃沈・着底')}</td><td>${s.bbSunk} / 8</td><td>${t('4隻（ほか4隻損傷）')}</td></tr>
+        <tr><td>${t('米軍機 撃破（攻撃隊全体）')}</td><td>${usAir}</td><td>${t('188機')}</td></tr>
+        <tr><td>${t('日本側 航空機の損失')}</td><td>${jpLost}</td><td>${t('29機')}</td></tr>
+        <tr><td>${t('地上撃破（小隊長機）')}</td><td>${s.ground}</td><td></td></tr>
+        <tr><td>${t('撃墜（小隊長機）')}</td><td>${s.kills}</td><td></td></tr>
+        <tr><td>${t('作戦時間')}</td><td>${t('{m}分{s}秒', { m: min, s: sec })}</td><td></td></tr>
+        <tr><td>${t('戦果点数')}</td><td>${score}</td><td></td></tr>
+      </table>
+      <p class="histnote">${t('ゲームは機数・距離・時間を縮めています。史実の詳細はタイトル画面の「史実解説」へ。')}</p>`;
+    ui.lastScore = { bb: s.bbSunk, cv: 0, s: score, revives: s.revives, hist: true };
+    $('result').classList.remove('hidden');
+    syncBanner();
+  },
 };
 
-async function startGame() {
-  $('startBtn').disabled = true;
+let mode = 'normal'; // 'normal'（もしもモード）| 'hist'（史実モード）
+async function startGame(m = 'normal') {
+  mode = m;
+  $('startBtn').disabled = true; $('histBtn').disabled = true;
   audio.init(); audio.resume();
   $('loading').classList.remove('hidden');
   try {
-    game = new Game({ difficulty: 'normal', audio });
+    game = new Game({ difficulty: 'normal', mode, audio });
     game.ui = ui;
     window.game = game; // @web-only
     await game.init((msg, pct) => { $('loadmsg').textContent = msg; $('loadbar').style.width = pct + '%'; });
     $('title').classList.add('hidden');
     syncBanner();
     game.start();
+    // 史実モード: 出撃前に作戦命令（ブリーフィング）を読む。読み終えるまで時間は止める
+    if (game.hist) { game.state = 'pause'; if (audio.ctx) audio.ctx.suspend(); $('brief').classList.remove('hidden'); }
   } catch (e) {
     console.error(e);
     $('loadmsg').textContent = t('初期化に失敗しました: ') + e.message;
@@ -149,7 +180,21 @@ async function startGame() {
 $('startBtn').addEventListener('click', () => {
   if (busy) return;
   audio.init(); audio.resume(); // 音の再生許可はタップの直後に取る
-  withInterstitial(startGame);
+  withInterstitial(() => startGame('normal'));
+});
+$('histBtn').addEventListener('click', () => {
+  if (busy) return;
+  audio.init(); audio.resume();
+  withInterstitial(() => startGame('hist'));
+});
+// 言語切替で中身が作り直されるので、ボタンはまとめて document で受ける
+document.addEventListener('click', (e) => {
+  const id = e.target && e.target.id;
+  if (id === 'briefGo' && game) {
+    $('brief').classList.add('hidden');
+    game.state = 'play'; game.lastFrame = performance.now(); if (audio.ctx) audio.ctx.resume();
+  } else if (id === 'histDocBtn') { $('histdoc').classList.remove('hidden'); syncBanner(); }
+  else if (id === 'histdocClose') { $('histdoc').classList.add('hidden'); syncBanner(); }
 });
 $('rsAkagi').onclick = () => { hideReward(); game.respawn(); };
 $('rsReward').onclick = async () => {
@@ -167,14 +212,14 @@ $('pauseTitleBtn').onclick = () => backToTitle();
 $('resTitleBtn').onclick = () => backToTitle();
 // 結果画面からもう一度: 全画面広告のあと、タイトルを飛ばして新しいゲームを始める
 $('againBtn').onclick = () => withInterstitial(() => {
-  try { sessionStorage.setItem('zero.autostart', '1'); } catch (e) {}
+  try { sessionStorage.setItem('zero.autostart', mode); } catch (e) {}
   location.reload();
 });
 // シェアで紹介するページ
 const SHARE_URL = 'https://techgym.jp/column/claude-code-game-zero/';
 $('shareBtn').onclick = async () => {
   const r = ui.lastScore || { bb: 0, cv: 0, s: 0 };
-  const text = t('『零戦 真珠湾攻撃』で戦艦 {bb}/8・空母 {cv}/3 を撃沈！ 戦果 {s} 点', { bb: r.bb, cv: r.cv, s: r.s })
+  const text = (r.hist ? t('『零戦 真珠湾攻撃』史実モードで出撃！ 戦艦 {bb}/8 撃沈・着底、戦果 {s} 点', { bb: r.bb, s: r.s }) : t('『零戦 真珠湾攻撃』で戦艦 {bb}/8・空母 {cv}/3 を撃沈！ 戦果 {s} 点', { bb: r.bb, cv: r.cv, s: r.s }))
     + (r.revives ? ` (${t('その場で復活')} ${r.revives})` : '');
   const url = SHARE_URL;
   try {
@@ -236,5 +281,5 @@ document.addEventListener('visibilitychange', () => {
 
 // 「もう一度」から来たときはタイトルを飛ばして始める（広告は直前に表示済み）
 try {
-  if (sessionStorage.getItem('zero.autostart')) { sessionStorage.removeItem('zero.autostart'); startGame(); }
+  { const m = sessionStorage.getItem('zero.autostart'); if (m) { sessionStorage.removeItem('zero.autostart'); startGame(m === 'hist' ? 'hist' : 'normal'); } }
 } catch (e) {}

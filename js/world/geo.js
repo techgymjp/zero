@@ -107,6 +107,8 @@ export const TOWNS = [
 // 機動部隊・米空母部隊の位置
 // 機動部隊（赤城）は真珠湾の南西沖から、艦首を真珠湾に向けてゆっくり前進し、約16km 手前で止まる
 export const KIDO_BUTAI = { center: [-17000, 13500], radius: 3000, speed: 3, startDist: 23000, stopDist: 16000 };
+// 史実モード: 機動部隊はオアフ島の北方から接近（実際は約230浬北。ゲームでは北岸の沖合へ縮めている）
+export const KIDO_BUTAI_HIST = { dir: [-0.15, -0.99], speed: 3, startDist: 58000, stopDist: 52000 };
 export const US_TF = { center: [5000, 21500], radius: 6000, speed: 13 };
 
 export const LANDMARKS = [

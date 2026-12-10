@@ -184,6 +184,35 @@ export class HUD {
       c.strokeStyle = 'rgba(255,209,102,0.95)'; c.lineWidth = 2;
       c.beginPath(); c.moveTo(p[0] - 6, p[1] - 14); c.lineTo(p[0] + 6, p[1] - 14); c.lineTo(p[0], p[1] - 4); c.closePath(); c.stroke();
     }
+      if (g.hist) this.drawShipName();
+  }
+
+  // 史実モード: 照準の先にある米艦の名前を1つだけ表示（艦名を知りながら攻撃を見られるように）
+  drawShipName() {
+    const g = this.game, pl = g.player;
+    if (!pl || !pl.alive) return;
+    let best = null, ba = 0.09;
+    for (const s of g.ships) {
+      if (s.side !== 'us' || s.sunk || s.removed) continue;
+      const d = s.pos.distanceTo(pl.pos);
+      if (d > 9000) continue;
+      const a = pl.fwd.angleTo(_w.copy(s.pos).sub(pl.pos));
+      if (a < ba) { ba = a; best = s; }
+    }
+    if (!best) return;
+    const p = this.project(_w.copy(best.pos).setY(best.deckY + 25));
+    if (!p) return;
+    this.text(nm(best.name), p[0], p[1] - 22, '#ffe7a8', this.compact ? 15 : 14, 'center', true);
+  }
+
+  // 史実モード: 帰投命令が出たら赤城への矢印と距離を出す
+  drawRecall() {
+    const g = this.game, pl = g.player;
+    if (!g.recall || !g.akagi || pl.brain.onGround) return;
+    const c = this.ctx, d = pl.pos.distanceTo(g.akagi.pos);
+    const blink = Math.floor(performance.now() / 500) % 2 === 0;
+    const ty = this.H - (this.portrait ? 150 : 30);
+    if (blink) this.text(t('赤城へ帰投 {d}km', { d: (d / 1000).toFixed(1) }), this.W / 2, ty, '#9fd0ff', this.compact ? 18 : 16, 'center', true);
   }
 
   drawInstrumentsCompact() {
@@ -198,6 +227,7 @@ export class HUD {
   // 爆弾・機銃弾の残り（ボタン表示）と、使い切ったときの表示・赤城への帰還矢印
   drawSupply() {
     const g = this.game, pl = g.player, fl = pl.brain, c = this.ctx;
+    if (g.hist) { this.drawRecall(); return; } // 史実モード: 爆弾は積まない
     const bombs = pl.model.userData.stores.filter(s => s.parent).length;
     g.input.touchUI?.setCounts(bombs);
     const noBomb = bombs === 0;
@@ -286,6 +316,12 @@ export class HUD {
       const pw = this.portrait ? 178 : 212, f1 = this.portrait ? 17 : 20, f2 = this.portrait ? 16 : 19;
       const x = W - pw, y = this.portrait ? 18 : 20;
       c.fillStyle = 'rgba(10,12,10,0.3)'; c.fillRect(x - 9, y - 15, pw, this.portrait ? 54 : 66);
+      if (g.hist) {
+        // 史実モード: 攻撃隊全体の戦艦戦果と、自分の地上撃破・撃墜
+        this.text(t('戦艦 {a}/8', { a: g.stats.bbSunk }), x, y, WHITE, f1, 'left', true);
+        this.text(t('地上撃破 {g}  撃墜 {k}', { g: g.stats.ground, k: g.stats.kills }), x, y + (this.portrait ? 23 : 28), '#ffd27a', f2, 'left', true);
+        return;
+      }
       this.text(t('戦艦 {a}/8  空母 {b}/3', { a: g.stats.bbSunk, b: g.stats.cvSunk }), x, y, WHITE, f1, 'left', true);
       this.text(t('米軍機 {n}', { n: g.usRemaining() }), x, y + (this.portrait ? 23 : 28), '#ffb0a0', f2, 'left', true);
       return;
@@ -293,6 +329,13 @@ export class HUD {
     const x = W - 178, y = 14;
     c.fillStyle = 'rgba(10,12,10,0.35)'; c.fillRect(x - 10, y, 174, 118);
     const bb = g.stats.bbSunk, cv = g.stats.cvSunk;
+    if (g.hist) {
+      this.text(t('戦艦 撃沈・着底 {n} / 8', { n: bb }), x, y + 16, WHITE, 15);
+      this.text(t('地上撃破 {g}', { g: g.stats.ground }), x, y + 38, '#ffd27a', 15);
+      this.text(t('撃墜 {k}', { k: g.stats.kills }), x, y + 62, '#ddd', 13);
+      this.text(t('戦果 {s} 点   {t}', { s: g.stats.score, t: fmtTime(g.missionTime) }), x, y + 84, '#ddd', 13);
+      return;
+    }
     this.text(t('戦艦撃沈   {n} / 8', { n: bb }), x, y + 16, bb >= 8 ? GREEN : WHITE, 15);
     this.text(t('空母撃沈   {n} / 3', { n: cv }), x, y + 38, cv >= 3 ? GREEN : WHITE, 15);
     this.text(t('撃墜 {k}  地上撃破 {g}', { k: g.stats.kills, g: g.stats.ground }), x, y + 62, '#ddd', 13);

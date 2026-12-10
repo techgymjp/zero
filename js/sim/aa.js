@@ -37,7 +37,7 @@ export class AABattery {
         for (const ac of g.aircraft) {
           if (!ac.alive || ac.side === this.side) continue;
           const d = ac.pos.distanceTo(f.p);
-          if (d < 32) ac.damage(28 * (1 - d / 32) * g.diff.aaDmg * (ac.isPlayer ? 1 : 0.3), null, true);
+          if (d < 32) ac.damage(28 * (1 - d / 32) * g.diff.aaDmg * (ac.isPlayer ? 1 : g.hist ? 0.1 : 0.3), null, true);
         }
         this.pending.splice(i, 1);
       }
@@ -53,7 +53,7 @@ export class AABattery {
     const acc = g.diff.aaAcc;
     // 重高角砲（5インチ等）
     if (this.heavy && dist > 500) {
-      this.hAcc += dt * this.heavy;
+      this.hAcc += dt * this.heavy * (g.aaFactor ?? 1); // 史実モード: 奇襲直後は沈黙
       while (this.hAcc >= 1) {
         this.hAcc -= 1;
         const tof = dist / 650;
@@ -65,7 +65,7 @@ export class AABattery {
     }
     // 機銃（.50口径・1.1インチ）
     if (this.light && dist < 1700) {
-      this.lAcc += dt * this.light;
+      this.lAcc += dt * this.light * (g.aaFactor ?? 1);
       while (this.lAcc >= 1) {
         this.lAcc -= 1;
         const tof = dist / 800;

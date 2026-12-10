@@ -23,7 +23,9 @@
     <p class="lead" data-i18n="lead">赤城戦闘機隊の小隊長として、米太平洋艦隊を撃滅せよ。<br><b>勝利条件：戦艦8隻・空母3隻を撃沈</b></p>
     <button id="startBtn" class="btn" data-i18n="start">出撃</button>
     <div id="loading" class="loading hidden"><div class="bar"><div id="loadbar"></div></div><div id="loadmsg"></div></div>
+    <button id="histBtn" class="btn hist-btn" data-i18n="histStart">史実モード</button>
     <button id="howBtn" class="btn sub-btn" data-i18n="how">遊び方</button>
+    <button id="histDocBtn" class="linkbtn histdoc-link" data-i18n="histDoc">史実解説（機体・艦艇・当日の経過）</button>
     <div id="playLinkBox" class="playlink" hidden><a id="playLink" href="https://play.google.com/store/apps/details?id=jp.techgym.zero" target="_blank" rel="noopener" data-i18n="playLink">▶ Android アプリ版（Google Play）</a><small data-i18n="playTm">Google Play および Google Play ロゴは Google LLC の商標です。</small></div>
     <div class="appinfo"><span id="appVersion"></span><a id="privacyLink" href="https://techgym.jp/privacy-policy/" target="_blank" rel="noopener" data-i18n="privacy">プライバシーポリシー</a><button id="adPrivacy" class="linkbtn" hidden data-i18n="adSettings">広告の設定</button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="osm-credit">© OpenStreetMap contributors</a></div>
   </div>
@@ -48,6 +50,7 @@
     <h3>作戦</h3>
     <p>昭和16年12月7日 07:40（現地時間）。貴官は空母<b>赤城</b>戦闘機隊の<b>小隊長</b>。赤城の甲板から発艦し、列機2機を率いて真珠湾へ向かう。第一次攻撃隊はオアフ島北端<b>カフク岬</b>上空から<b>西海岸沿いに南下</b>し、<b>バーバーズ岬</b>で北東へ転じて真珠湾へ突入する（地図の黄色い点線は、赤城から真珠湾への目安）。</p>
     <p class="warn">本作の想定：米軍は臨戦態勢。対空砲火は即応し、各飛行場と、真珠湾南方を哨戒中の<b>米空母3隻</b>から迎撃機が次々と発進する（米軍機 総数400機）。</p>
+    <p><b>史実モード</b>：実際の真珠湾攻撃に近い状況。機動部隊はオアフ島の北方、米空母は不在で、迎撃は少数。零戦は爆弾を積まず、攻撃隊の護衛と飛行場の銃撃が任務。「ト連送」「トラ・トラ・トラ」から第二次攻撃隊、帰投命令まで当日の流れをたどり、赤城に着艦して作戦完了。照準の先の米艦は艦名が表示される。</p>
     <p><b>勝利条件：戦艦8隻・空母3隻をすべて撃沈。</b>第二次以降の攻撃隊（九七艦攻・九九艦爆）も援軍として到着する。</p>
     <h3>操作</h3>
     <ul>
@@ -78,6 +81,65 @@
       <li class="pc-only">T で時間加速（敵機が近いと解除）。</li>
     </ul>
     <button class="btn" id="helpClose">閉じる</button>
+  </div>
+</div>
+
+<div id="brief" class="screen hidden">
+  <div class="panel help" data-i18n="brief">
+    <h2>作戦命令 — 昭和16年12月8日（ハワイ時間 12月7日）</h2>
+    <p>機動部隊はオアフ島の北方、約230浬の洋上にある。南雲忠一中将の率いる第一航空艦隊は、空母6隻（赤城・加賀・蒼龍・飛龍・翔鶴・瑞鶴）を基幹とする。</p>
+    <p>午前6時（現地時間）、第一次攻撃隊183機が発艦した。総指揮官は赤城飛行隊長・淵田美津雄中佐。零戦43機・九七式艦攻89機（水平爆撃49・雷撃40）・九九式艦爆51機。</p>
+    <p><b>貴官は赤城戦闘機隊の小隊長である。</b>零戦二一型に爆弾は積まない。制空隊として攻撃隊を護衛し、迎撃に上がる米軍機を撃墜せよ。攻撃開始後は飛行場（ヒッカム・ホイラー・カネオヘ・エワほか）の駐機機を銃撃し、敵の反撃を封じよ。</p>
+    <p>戦艦への雷撃・爆撃は艦攻・艦爆隊が行う。米空母は在泊していない。</p>
+    <p>第二次攻撃隊のあと帰投命令が出る。<b>赤城へ着艦して作戦完了</b>。</p>
+    <button class="btn" id="briefGo">発艦</button>
+  </div>
+</div>
+
+<div id="histdoc" class="screen hidden">
+  <div class="panel help" data-i18n="histdocBody">
+    <h2>史実解説 — 真珠湾攻撃</h2>
+    <h3>当日の経過（ハワイ時間 1941年12月7日）</h3>
+    <ul>
+      <li>06:00 第一次攻撃隊183機、オアフ島北方約230浬の機動部隊から発艦。</li>
+      <li>07:02 米陸軍オパナ・レーダー基地が大編隊を探知するが、本土から来るB-17と判断される。</li>
+      <li>07:15 第二次攻撃隊167機が発艦。</li>
+      <li>07:49 総指揮官 淵田美津雄中佐が「ト・ト・ト…」（全軍突撃せよ）を下令。</li>
+      <li>07:53「トラ・トラ・トラ」（我奇襲ニ成功セリ）を打電。07:55 攻撃開始。</li>
+      <li>08:10 戦艦アリゾナに800kg徹甲爆弾が命中、前部弾薬庫が誘爆して爆沈。</li>
+      <li>08:54 第二次攻撃隊が突入。ネバダは出港を試みるが、集中攻撃を受けて擱座。</li>
+      <li>10:00頃 攻撃隊は帰投。機動部隊は第三次攻撃を行わず北方へ反転した。</li>
+    </ul>
+    <h3>日米の戦力と結果</h3>
+    <ul>
+      <li>日本：空母6・戦艦2・重巡2・軽巡1・駆逐艦9ほか。攻撃隊350機（第一次183・第二次167）。損失は航空機29機、特殊潜航艇5隻、戦死64名。</li>
+      <li>米国：在泊の戦艦8隻すべてが被害を受け、アリゾナとオクラホマは喪失、カリフォルニアとウェストバージニアは着底（のちに浮揚・復帰）。航空機188機が破壊。戦死者は軍民あわせて2,403名。</li>
+      <li>米空母（エンタープライズ・レキシントン）は輸送任務で出港中、サラトガは本土にあり、難を逃れた。</li>
+    </ul>
+    <h3>戦艦列（フォード島南東岸）と各艦の運命</h3>
+    <ul>
+      <li><b>ネバダ</b>（BB-36）：唯一出港を試み、ホスピタル・ポイント沖に擱座。</li>
+      <li><b>アリゾナ</b>（BB-39）：爆沈。1,177名が戦死。いまも湾内に眠る。</li>
+      <li><b>テネシー</b>（BB-43）と外側の<b>ウェストバージニア</b>（BB-48）：ウェストバージニアは雷撃で着底、テネシーは損傷。</li>
+      <li><b>メリーランド</b>（BB-46）と外側の<b>オクラホマ</b>（BB-37）：オクラホマは魚雷多数で転覆、429名が戦死。メリーランドは損傷軽微。</li>
+      <li><b>カリフォルニア</b>（BB-44）：雷撃・爆撃で浸水し着底。</li>
+      <li><b>ペンシルベニア</b>（BB-38）：第1乾ドックで入渠中に被弾。</li>
+    </ul>
+    <h3>機体</h3>
+    <ul>
+      <li><b>零式艦上戦闘機二一型（A6M2）</b>：栄一二型（940馬力）。最高速度 約533km/h。武装 7.7mm機銃2・20mm機銃2（各60発）。翼端を折りたためる艦上機型。尾翼の「AI」は赤城所属を示す。</li>
+      <li><b>九七式艦上攻撃機（B5N2）</b>：3人乗り。九一式航空魚雷、または800kg徹甲爆弾（戦艦の主砲弾を改造）で水平爆撃。</li>
+      <li><b>九九式艦上爆撃機（D3A1）</b>：2人乗りの急降下爆撃機。固定脚。250kg爆弾。</li>
+      <li><b>カーチス P-40B</b>：米陸軍の主力戦闘機。当日はハレイワ飛行場からウェルチ、テイラー両少尉らが発進して迎撃した。</li>
+      <li><b>グラマン F4F-3</b>：米海軍・海兵隊の艦上戦闘機（もしもモードで登場）。</li>
+    </ul>
+    <h3>このゲームでの簡略化</h3>
+    <ul>
+      <li>距離と時間は短縮している（機動部隊はオアフ島北岸の沖合、時刻の進みも速い）。</li>
+      <li>機数は大幅に減らしている。艦艇・機体の模型は簡略化した形状。</li>
+      <li>零戦の機銃は20mmのみ・弾数無限にしている。</li>
+    </ul>
+    <button class="btn" id="histdocClose">閉じる</button>
   </div>
 </div>
 

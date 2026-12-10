@@ -86,7 +86,7 @@ export class Ship {
     const g = this.game;
     if (local === undefined && point) local = this.toLocal(point.clone());
     // アリゾナ: 前部弾薬庫誘爆
-    if (this.special === 'arizona' && kind === 'bomb' && bombKind === 250 && local && local.z > this.L * 0.1 && rand() < 0.45) {
+    if (this.special === 'arizona' && kind === 'bomb' && (bombKind === 250 || g.hist) && local && local.z > this.L * 0.1 && rand() < 0.45) {
       const p = this.localToWorld(new THREE.Vector3(0, 10, this.L * 0.25));
       g.fx.megaExplosion(p); g.audio.explosion(p, 3);
       g.message(t('{n} 誘爆！', { n: shortName(this.name) }), 'big');
@@ -99,7 +99,7 @@ export class Ship {
       this.hp -= amount;
       // 戦艦・空母はプレイヤー以外（味方攻撃隊・列機）の攻撃では沈まない（耐久力25%で止まる）。
       // とどめはプレイヤーが刺す: 甲板で待っているだけではクリアできないように
-      if (this.isTarget && !(owner && owner.isPlayer)) this.hp = Math.max(this.hp, this.maxHp * 0.25);
+      if (this.isTarget && !g.hist && !(owner && owner.isPlayer)) this.hp = Math.max(this.hp, this.maxHp * 0.25); // 史実モードは攻撃隊の戦果どおり沈む
       if (amount >= 60 && local) {
         local.y = clamp(local.y, this.deckY - 2, this.deckY + 6);
         local.x = clamp(local.x, -this.B * 0.4, this.B * 0.4);
