@@ -1,7 +1,7 @@
 // 作戦: 世界の構築・敵味方の配置・増援
 import * as THREE from 'three';
 import { t } from './i18n.js';
-import { buildBattleship, buildCarrier, buildCruiser, buildDestroyer, buildAux, buildKongo, BB_SPECS } from './models/ships.js';
+import { buildBattleship, buildCarrier, buildCruiser, buildDestroyer, buildAux, buildKongo, buildFloatingDock, BB_SPECS } from './models/ships.js';
 import { Ship } from './sim/ship.js';
 import { Aircraft } from './sim/aircraft.js';
 import { FighterBrain, BomberBrain } from './sim/ai.js';
@@ -46,7 +46,7 @@ function fitHarborShips(game) {
   // 戦艦列（南東岸）と北西岸の列は、列ごと岸から離して並びを保つ
   const groups = [
     { ships: harbor.filter(s => /アリゾナ|カリフォルニア|メリーランド|オクラホマ|テネシー|ウェストバージニア|ネバダ|ネオショー|ヴェスタル/.test(s.name)), dir: FORD.N },
-    { ships: harbor.filter(s => /ユタ|ローリー|デトロイト/.test(s.name)), dir: [-FORD.N[0], -FORD.N[1]] },
+    { ships: harbor.filter(s => /ユタ|ローリー|デトロイト|タンジール/.test(s.name)), dir: [-FORD.N[0], -FORD.N[1]] },
   ];
   for (const g of groups) {
     let d = 0;
@@ -66,6 +66,18 @@ function fitHarborShips(game) {
       }
     }
     placed.push(s);
+  }
+  // ショーは浮きドックの中へ
+  const shaw = game.ships.find(s => s.name === '駆逐艦ショー');
+  if (shaw && game.yfd) { shaw.heading = game.yfd.heading; move(shaw, game.yfd.pos.x, game.yfd.pos.z); }
+  // オグララはヘレナの外側（水のある側）に横付け
+  const hel = game.ships.find(s => s.name === '軽巡ヘレナ'), ogl = game.ships.find(s => s.name === '敷設艦オグララ');
+  if (hel && ogl) {
+    const off = (hel.B + ogl.B) / 2 + 1.5, sx = Math.cos(hel.heading), sz = Math.sin(hel.heading);
+    ogl.heading = hel.heading;
+    const cand = [1, -1].map(k => [hel.pos.x + sx * off * k, hel.pos.z + sz * off * k]);
+    const ok = cand.find(([x, z]) => wet(ogl, x, z, 2)) || cand[0];
+    move(ogl, ok[0], ok[1]);
   }
 }
 
@@ -88,17 +100,27 @@ export function setupShips(game) {
   }
   add({ name: '給油艦ネオショー', cls: 'AUX', side: 'us', hp: 200, harbor: true, model: buildAux({ L: 168, B: 23, kind: 'oiler' }), ...at(-541, 578), heading: ROW_HDG, aa: aaAux });
   add({ name: '工作艦ヴェスタル', cls: 'AUX', side: 'us', hp: 180, harbor: true, model: buildAux({ L: 141, B: 18.6, kind: 'repair' }), ...at(136, 606), heading: ROW_HDG, aa: aaAux });
-  // ペンシルベニア（第1乾ドック）・ショー（第2乾ドック）: ドックの長軸に合わせる
+  // 第1乾ドック: 奥にペンシルベニア、ゲート側に駆逐艦カッシンとダウンズが並んで入渠
   const dockHdg = (d) => Math.atan2(d.dir[0], -d.dir[1]) * 180 / Math.PI;
-  const dd = DRYDOCKS[0];
-  add({ name: '戦艦ペンシルベニア', cls: 'BB', side: 'us', target: true, hp: BBHP, harbor: true, dock: true, model: buildBattleship(BB_SPECS.pennsylvania), x: dd.c[0], z: dd.c[1], heading: dockHdg(dd), aa: aaBB });
-  add({ name: '駆逐艦ショー', cls: 'DD', side: 'us', hp: 120, harbor: true, dock: true, model: buildDestroyer({ L: 104, funnels: 1, guns: 5 }), x: DRYDOCKS[1].c[0], z: DRYDOCKS[1].c[1], heading: dockHdg(DRYDOCKS[1]), aa: aaDD });
+  const dd = DRYDOCKS[0], dax = dd.dir, dpx = [dax[1], -dax[0]];
+  const inDock = (along, side) => ({ x: dd.c[0] + dax[0] * along + dpx[0] * side, z: dd.c[1] + dax[1] * along + dpx[1] * side });
+  const gateHdg = dockHdg(dd) + 180; // 艦首はドックのゲート（湾内）側
+  add({ name: '戦艦ペンシルベニア', cls: 'BB', side: 'us', target: true, hp: BBHP, harbor: true, dock: true, model: buildBattleship(BB_SPECS.pennsylvania), ...inDock(55, 0), heading: gateHdg, aa: aaBB });
+  add({ name: '駆逐艦カッシン', cls: 'DD', side: 'us', hp: 120, harbor: true, dock: true, model: buildDestroyer({ L: 104, funnels: 1, guns: 4 }), ...inDock(-98, 6.2), heading: gateHdg, aa: aaDD });
+  add({ name: '駆逐艦ダウンズ', cls: 'DD', side: 'us', hp: 120, harbor: true, dock: true, model: buildDestroyer({ L: 104, funnels: 1, guns: 4 }), ...inDock(-98, -6.2), heading: gateHdg, aa: aaDD });
+  // 駆逐艦ショー: 浮きドック YFD-2 に入渠（海軍工廠の沖）
+  game.yfd = add({ name: '浮きドックYFD-2', cls: 'AUX', side: 'us', hp: 2000, harbor: true, model: buildFloatingDock({ L: 160, B: 38 }), ...at(-1050, 1150), heading: ROW_HDG });
+  add({ name: '駆逐艦ショー', cls: 'DD', side: 'us', hp: 120, harbor: true, dock: true, model: buildDestroyer({ L: 104, funnels: 1, guns: 5 }), ...at(-1050, 1150), heading: ROW_HDG, aa: aaDD });
   // フォード島北西岸
   add({ name: '標的艦ユタ', cls: 'AUX', side: 'us', hp: 250, harbor: true, model: buildAux({ L: 159, B: 32, kind: 'target' }), ...at(-150, -610), heading: 40, aa: aaAux });
+  add({ name: '水上機母艦タンジール', cls: 'AUX', side: 'us', hp: 220, harbor: true, model: buildAux({ L: 150, B: 21, kind: 'tender' }), ...at(-420, -605), heading: 40, aa: aaAux });
+  add({ name: '水上機母艦カーチス', cls: 'AUX', side: 'us', hp: 240, harbor: true, model: buildAux({ L: 160, B: 21, kind: 'tender' }), ...at(-1350, -1000), heading: 40, aa: aaAux });
   add({ name: '軽巡ローリー', cls: 'CL', side: 'us', hp: 300, harbor: true, model: buildCruiser({ L: 169, B: 16.9, fwd: 1, aft: 1, guns: 2, funnels: 4 }), ...at(130, -600), heading: 40, aa: aaCA });
   add({ name: '軽巡デトロイト', cls: 'CL', side: 'us', hp: 300, harbor: true, model: buildCruiser({ L: 169, B: 16.9, fwd: 1, aft: 1, guns: 2, funnels: 4 }), ...at(380, -580), heading: 40, aa: aaCA });
   // 海軍工廠
   add({ name: '軽巡ヘレナ', cls: 'CL', side: 'us', hp: 320, harbor: true, model: buildCruiser({ L: 185, B: 18.8 }), ...at(150, 1145), heading: 40, aa: aaCA });
+  // 敷設艦オグララ: 1010岸壁のヘレナの外側に横付け（位置は fitHarborShips で決める）
+  add({ name: '敷設艦オグララ', cls: 'AUX', side: 'us', hp: 160, harbor: true, dock: true, model: buildAux({ L: 118, B: 16.6, kind: 'minelayer' }), ...at(150, 1145), heading: 40, aa: aaAux });
   add({ name: '重巡ニューオーリンズ', cls: 'CA', side: 'us', hp: 340, harbor: true, model: buildCruiser({ L: 179, B: 18.8, fwd: 2, aft: 1 }), ...at(700, 1110), heading: 220, aa: aaCA });
   add({ name: '軽巡ホノルル', cls: 'CL', side: 'us', hp: 320, harbor: true, model: buildCruiser({ L: 185, B: 18.8 }), x: 1550, z: 1000, heading: 100, aa: aaCA });
   add({ name: '軽巡セントルイス', cls: 'CL', side: 'us', hp: 320, harbor: true, model: buildCruiser({ L: 185, B: 18.8 }), x: 2150, z: 790, heading: 100, aa: aaCA });
@@ -243,13 +265,13 @@ export class Director {
       if (h.scT <= 0 && this.usFighterCount() < 3) {
         h.scT = 70 + rand() * 40;
         const f = AIRFIELDS.find(a => a.id === (h.scrambles % 2 ? 'wheeler' : 'haleiwa'));
-        const pk = g.ground.takeParked(f.id);
+        const pk = g.ground.takeParked(f.id, f.id === 'wheeler' ? 'p36' : 'p40');
         if (pk) {
           h.scrambles++;
           const rw = f.runways[0], hd = rw.hdg * Math.PI / 180;
           const d = new THREE.Vector3(Math.sin(hd), 0.12, -Math.cos(hd)).normalize();
           const p = new THREE.Vector3(rw.c[0] - d.x * rw.len * 0.3, g.terrain.fieldElev[f.id] + 4, rw.c[1] - d.z * rw.len * 0.3);
-          spawnAircraft(g, 'p40', p, d, 55, (a) => new FighterBrain(a, { role: 'cap', home: rw.c }));
+          spawnAircraft(g, pk.type, p, d, 55, (a) => new FighterBrain(a, { role: 'cap', home: rw.c })); // ホイラーは P-36 も
           if (h.scrambles === 1) say('米陸軍の P-40 が緊急発進', 'bad');
         }
       }

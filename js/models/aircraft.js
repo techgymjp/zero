@@ -347,6 +347,33 @@ export function buildP40() {
   });
 }
 
+// ---- P-36A ホーク（P-40 の原型。空冷星型エンジンの太い機首）----
+export function buildP36() {
+  const OD = { top: '#545a3b', bottom: '#8c8f88' };
+  const b = new Builder();
+  b.add(latheZ([[4.55, 0], [4.45, 0.16], [4.3, 0.24]], 12), '#3a3d2c');
+  b.add(latheZ([[4.25, 0.42], [4.15, 0.6], [3.9, 0.67], [3.4, 0.68]], 16, 1.05), OD.top); // カウリング
+  b.add(latheZ([[3.4, 0.68], [2.4, 0.68], [1.2, 0.66], [0.2, 0.62], [-1, 0.54], [-2, 0.43], [-3, 0.3], [-4, 0.16], [-4.4, 0.05]], 16, 1.15), OD, null, { split: 0.05 });
+  b.add(new THREE.CylinderGeometry(0.66, 0.64, 0.1, 18, 1, true), '#2a2a2a', mat4(0, 0, 3.42, Math.PI / 2, 0, 0, 1, 1, 1.05)); // カウルフラップ
+  b.sphere(1, OD.top, 0, 0.5, -1.5, 0.28, 0.3, 1.5, 10);
+  b.add(wingGeometry(taperedSections({ span: 11.37, rootChord: 2.65, tipChord: 1.25, zq0: 0.7, y0: -0.45, dihedral: 6 * D, tRoot: 0.15, tTip: 0.09, roundTip: 0.12, s0: 0.25, sweepQ: 0.04 })), OD);
+  b.add(wingGeometry(taperedSections({ span: 4.0, rootChord: 1.35, tipChord: 0.8, zq0: -3.85, y0: 0.05, tRoot: 0.1, tTip: 0.08, roundTip: 0.3, n: 4 })), OD);
+  b.add(wingGeometry(finSections(1.45, 1.45, 0.7, -3.85, 0.25, 0.45), { mirror: false }), OD.top, mat4(0, 0.3, 0, 0, 0, Math.PI / 2));
+  b.add(new THREE.CylinderGeometry(0.012, 0.03, 0.7, 5), OD.top, mat4(0, 0.95, -1.8, -0.2, 0, 0));
+  b.between([0, 1.28, -1.9], [0, 1.8, -4.1], 0.006, '#222', 3);
+  pilot(b, 0.6, -0.4, 'us');
+  for (const s of [1, -1]) {
+    const y = -0.45 + Math.tan(6 * D) * 3.9;
+    b.decal(DECAL.STAR, 1.25, 1.25, mat4(s * 3.9, y + 0.14, 0.55, -Math.PI / 2, 0, s * 6 * D, 1, 1, 1, 'ZYX'));
+    b.decal(DECAL.STAR, 1.25, 1.25, mat4(s * 3.9, y - 0.1, 0.55, Math.PI / 2, 0, s * 6 * D, 1, 1, 1, 'ZYX'));
+  }
+  return finishFighter(b, 1.5, 3, 4.4, 0.6, true, OD.top, {
+    ail: { x: 4.3, y: -0.45 + Math.tan(6 * D) * 4.3, z: -0.2, w: 1.7, t: 0.05, d: 0.42, dih: 6 * D },
+    el: { x: 1.05, y: 0.05, z: -4.2, w: 1.6, t: 0.05, d: 0.5 },
+    rud: { y: 1.0, z: -4.5, t: 0.05, h: 1.25, d: 0.55 },
+  });
+}
+
 // ---- F4F-3 ワイルドキャット ----
 export function buildF4F() {
   const BG = { top: '#6c7d8c', bottom: '#b8bcbb' };
@@ -465,9 +492,23 @@ export function buildVal() {
 // ---- 駐機用（ジオメトリのみ、頂点カラー） ----
 export function parkedGeometry(type) {
   const b = new Builder();
-  if (type === 'p40' || type === 'f4f') {
-    const C = type === 'p40' ? { top: '#545a3b', bottom: '#8c8f88' } : { top: '#6c7d8c', bottom: '#b8bcbb' };
-    b.add(latheZ([[4.9, 0], [4.5, 0.32], [3.0, 0.58], [1.0, 0.62], [-1, 0.54], [-3, 0.31], [-4.6, 0.05]], 10, 1.15), C, null, { split: 0.05 });
+  if (type === 'sbd') {
+    // SBD ドーントレス（海兵隊の急降下爆撃機、1941年は明灰色）。2人乗りの長い風防
+    const C = { top: '#9ea4a6', bottom: '#c4c7c5' };
+    b.add(latheZ([[5.0, 0], [4.85, 0.3], [4.5, 0.62], [3.6, 0.7], [1.5, 0.68], [-1, 0.56], [-3, 0.34], [-4.9, 0.06]], 10, 1.15), C, null, { split: 0 });
+    b.add(wingGeometry(taperedSections({ span: 12.66, rootChord: 3.2, tipChord: 1.3, zq0: 0.9, y0: -0.55, dihedral: 6 * D, roundTip: 0.12, s0: 0.3, n: 4 })), C);
+    b.add(wingGeometry(taperedSections({ span: 4.8, rootChord: 1.5, tipChord: 0.9, zq0: -4.3, y0: 0.05, roundTip: 0.3, n: 2 })), C);
+    b.box(0.1, 1.5, 1.4, C.top, 0, 0.8, -4.3);
+    b.sphere(1, '#24303a', 0, 0.62, -0.5, 0.34, 0.4, 1.7, 8);
+    for (let i = 0; i < 3; i++) b.box(0.2, 1.5, 0.05, '#222', 0, 0, 5.0, 0, 0, i * 2.1);
+    for (const s of [1, -1]) gearLeg(b, s * 1.9, 1.2, 1.3, 0.33, '#666', -0.55);
+    const g = b.geometry(); g.translate(0, 1.65, 0); g.rotateX(-0.16); return g;
+  }
+  if (type === 'p40' || type === 'f4f' || type === 'p36') {
+    const C = type === 'f4f' ? { top: '#6c7d8c', bottom: '#b8bcbb' } : { top: '#545a3b', bottom: '#8c8f88' };
+    // P-40 は細い液冷の機首、P-36・F4F は太い星型の機首
+    const nose = type === 'p40' ? [[5.0, 0], [4.6, 0.3], [3.0, 0.52], [1.0, 0.62]] : [[4.5, 0], [4.3, 0.5], [3.9, 0.68], [1.0, 0.64]];
+    b.add(latheZ([...nose, [-1, 0.54], [-3, 0.31], [-4.6, 0.05]], 10, 1.15), C, null, { split: 0.05 });
     b.add(wingGeometry(taperedSections({ span: 11.4, rootChord: 2.6, tipChord: 1.25, zq0: 0.85, y0: -0.48, dihedral: 6 * D, roundTip: 0.1, s0: 0.25, n: 4 })), C);
     b.add(wingGeometry(taperedSections({ span: 4.0, rootChord: 1.4, tipChord: 0.8, zq0: -4.0, y0: 0.05, roundTip: 0.3, n: 2 })), C);
     b.box(0.1, 1.4, 1.2, C.top, 0, 0.75, -4.0);

@@ -1,6 +1,6 @@
 // 航空機エンティティ + 運動学的AI飛行
 import * as THREE from 'three';
-import { buildZero, buildP40, buildF4F, buildKate, buildVal, DECAL } from '../models/aircraft.js';
+import { buildZero, buildP40, buildP36, buildF4F, buildKate, buildVal, DECAL } from '../models/aircraft.js';
 import { clamp, rand, randSigned } from '../util.js';
 import { AMMO } from './weapons.js';
 
@@ -18,6 +18,9 @@ export const TYPES = {
     guns: [{ ammo: 'mg20', rate: 8.5, pos: [[0.22, 0.74, 3.7], [-0.22, 0.74, 3.7]] }], score: 0 }, // 機銃は20mmのみ（照準線に沿って機首上部から発射）
   p40: { name: 'P-40', side: 'us', hp: 55, radius: 5.5, maxG: 5.5, cruise: 165, maxSpeed: 200, minSpeed: 50, roll: 2.6,
     guns: [{ ammo: 'mg50', rate: 13, pos: [[0.3, 0.6, 3.0], [-0.3, 0.6, 3.0], [2.6, -0.4, 2.0], [-2.6, -0.4, 2.0]] }], score: 150 },
+  // P-36A: 12.7mm 1挺・7.62mm 1挺（機首）。当日はホイラー飛行場から数機が迎撃に上がった
+  p36: { name: 'P-36', side: 'us', hp: 50, radius: 5.5, maxG: 5.5, cruise: 150, maxSpeed: 185, minSpeed: 48, roll: 2.7,
+    guns: [{ ammo: 'mg50', rate: 13, pos: [[0.25, 0.6, 2.9]] }, { ammo: 'mg77', rate: 16, pos: [[-0.25, 0.6, 2.9]] }], score: 120 },
   f4f: { name: 'F4F', side: 'us', hp: 65, radius: 5.5, maxG: 5.2, cruise: 160, maxSpeed: 195, minSpeed: 48, roll: 2.4,
     guns: [{ ammo: 'mg50', rate: 13, pos: [[2.4, -0.15, 1.7], [-2.4, -0.15, 1.7], [2.8, -0.15, 1.5], [-2.8, -0.15, 1.5]] }], score: 150 },
   kate: { name: '九七艦攻', side: 'jp', hp: 120, radius: 7, maxG: 3.0, cruise: 130, maxSpeed: 150, minSpeed: 45, roll: 1.6, guns: [], score: 0 },
@@ -28,6 +31,7 @@ export function buildModel(type, opts = {}) {
   switch (type) {
     case 'zero': return buildZero(opts);
     case 'p40': return buildP40();
+    case 'p36': return buildP36();
     case 'f4f': return buildF4F();
     case 'kate': return buildKate(opts);
     case 'val': return buildVal();

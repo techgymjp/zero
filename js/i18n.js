@@ -75,7 +75,7 @@ const NAMES = {
   '軽巡ローリー': 'Raleigh', '軽巡デトロイト': 'Detroit', '軽巡ヘレナ': 'Helena', '重巡ニューオーリンズ': 'New Orleans',
   '軽巡ホノルル': 'Honolulu', '軽巡セントルイス': 'St. Louis', '空母レキシントン': 'Lexington', '空母サラトガ': 'Saratoga',
   '空母エンタープライズ': 'Enterprise', '重巡インディアナポリス': 'Indianapolis', '重巡シカゴ': 'Chicago', '駆逐艦': 'Destroyer',
-  '空母赤城': 'Akagi', '空母加賀': 'Kaga', '戦艦霧島': 'Kirishima', '空母蒼龍': 'Soryu', '空母飛龍': 'Hiryu', '空母翔鶴': 'Shokaku', '空母瑞鶴': 'Zuikaku', '戦艦比叡': 'Hiei', '重巡利根': 'Tone', '重巡筑摩': 'Chikuma', '軽巡阿武隈': 'Abukuma',
+  '空母赤城': 'Akagi', '空母加賀': 'Kaga', '戦艦霧島': 'Kirishima', '駆逐艦カッシン': 'USS Cassin', '駆逐艦ダウンズ': 'USS Downes', '浮きドックYFD-2': 'Floating dry dock YFD-2', '敷設艦オグララ': 'USS Oglala', '水上機母艦タンジール': 'USS Tangier', '水上機母艦カーチス': 'USS Curtiss', '空母蒼龍': 'Soryu', '空母飛龍': 'Hiryu', '空母翔鶴': 'Shokaku', '空母瑞鶴': 'Zuikaku', '戦艦比叡': 'Hiei', '重巡利根': 'Tone', '重巡筑摩': 'Chikuma', '軽巡阿武隈': 'Abukuma',
   '駆逐艦フェルプス': 'Phelps', '駆逐艦デューイ': 'Dewey', '駆逐艦ファラガット': 'Farragut', '駆逐艦ハル': 'Hull', '駆逐艦マクドノー': 'MacDonough',
   '駆逐艦ワーデン': 'Worden', '駆逐艦デール': 'Dale', '駆逐艦モナハン': 'Monaghan', '駆逐艦アイルウィン': 'Aylwin',
   '零戦': 'Zero', '九七艦攻': 'B5N Kate', '九九艦爆': 'D3A Val', '小隊長機': 'Leader', '列機1番': 'Wingman 1', '列機2番': 'Wingman 2',
@@ -123,13 +123,16 @@ const HTML_EN = {
       <li><b>Tennessee</b> (BB-43) with <b>West Virginia</b> (BB-48) outboard: West Virginia sank after torpedo hits; Tennessee was damaged.</li>
       <li><b>Maryland</b> (BB-46) with <b>Oklahoma</b> (BB-37) outboard: Oklahoma capsized after many torpedo hits, 429 killed; Maryland was lightly damaged.</li>
       <li><b>California</b> (BB-44): flooded and settled on the bottom.</li>
-      <li><b>Pennsylvania</b> (BB-38): hit while in Dry Dock No. 1.</li>
+      <li><b>Pennsylvania</b> (BB-38): hit while in Dry Dock No. 1. The destroyers Cassin and Downes, at the gate end of the same dock, burned and were wrecked.</li>
+      <li>Also: the destroyer Shaw, in floating dry dock YFD-2, blew up when her forward magazine exploded. At 1010 Dock the minelayer Oglala, moored outboard of Helena, capsized.</li>
     </ul>
     <h3>Aircraft</h3>
     <ul>
       <li><b>Mitsubishi A6M2 Zero Model 21</b>: Sakae 12 engine (940 hp), about 533 km/h. Two 7.7 mm machine guns and two 20 mm cannon (60 rounds each). Folding wingtips for carrier use. "AI" on the tail marks Akagi's aircraft.</li>
       <li><b>Nakajima B5N2 Type 97 carrier attack plane</b>: three crew. Type 91 aerial torpedo, or an 800 kg armor-piercing bomb (converted from a battleship shell) for level bombing.</li>
       <li><b>Aichi D3A1 Type 99 carrier bomber</b>: two-seat dive bomber with fixed landing gear; 250 kg bomb.</li>
+      <li><b>Curtiss P-36A Hawk</b>: the P-40's radial-engined predecessor. Several P-36s from Wheeler took off and fought the attackers.</li>
+      <li><b>Douglas SBD Dauntless</b>: Marine dive bombers parked at Ewa; most were destroyed on the ground.</li>
       <li><b>Curtiss P-40B</b>: the Army's front-line fighter. Lieutenants Welch and Taylor took off from Haleiwa and fought the attackers.</li>
       <li><b>Grumman F4F-3</b>: Navy and Marine carrier fighter (appears in the What-if mode).</li>
     </ul>

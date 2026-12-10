@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder, mat4 } from '../models/builder.js';
 import { parkedGeometry, MAT, WRECK_COLOR } from '../models/aircraft.js';
+const FIGHTERS = ['p40', 'p36', 'f4f']; // 緊急発進できる駐機機
 import { AIRFIELDS, fordPt, OPANA, ll } from '../world/geo.js';
 import { segSphere, rand, randSigned, mulberry32 } from '../util.js';
 import { AABattery } from './aa.js';
@@ -72,17 +73,17 @@ export class Ground {
   }
 
   // 発進用に駐機機を一機消費
-  takeParked(fieldId) {
+  takeParked(fieldId, prefer) {
     const f = this.fields[fieldId];
     if (!f) return null;
-    const t = f.parked.find(t => t.alive && (t.type === 'p40' || t.type === 'f4f'));
+    const t = (prefer && f.parked.find(t => t.alive && t.type === prefer)) || f.parked.find(t => t.alive && FIGHTERS.includes(t.type));
     if (!t) return null;
     t.alive = false; t.gone = true;
     const m4 = new THREE.Matrix4().makeScale(0, 0, 0);
     t.im.setMatrixAt(t.idx, m4); t.im.instanceMatrix.needsUpdate = true;
     return t;
   }
-  aliveParked(fieldId) { const f = this.fields[fieldId]; return f ? f.parked.filter(t => t.alive && (t.type === 'p40' || t.type === 'f4f')).length : 0; }
+  aliveParked(fieldId) { const f = this.fields[fieldId]; return f ? f.parked.filter(t => t.alive && FIGHTERS.includes(t.type)).length : 0; }
 
   _structure(kind, x, z, opts = {}) {
     const g = this.game, T = g.terrain;

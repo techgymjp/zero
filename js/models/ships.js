@@ -394,8 +394,45 @@ export function buildDestroyer({ L = 104, B = 10.4, funnels = 2, guns = 4, jp = 
 }
 
 // 補助艦（工作艦・給油艦・標的艦）
+// 浮きドック（YFD-2 など）: 底の箱と左右の高い壁。中に艦を入れる
+export function buildFloatingDock({ L = 160, B = 40 } = {}) {
+  const b = new Builder(); const C = US;
+  b.box(B, 3, L, C.hull, 0, -0.5, 0);           // 底（ポンツーン）: 喫水線付近
+  for (const s of [1, -1]) {
+    b.box(4, 12, L, C.hull, s * (B / 2 - 2), 5, 0); // 側壁
+    b.box(4.4, 0.5, L, C.top, s * (B / 2 - 2), 11.2, 0);
+    for (let i = 0; i < 6; i++) b.box(1.2, 1.2, 1.2, '#2a2e31', s * (B / 2 - 2), 11.9, -L * 0.42 + i * L * 0.17);
+  }
+  const mesh = b.build(MAT.ship); mesh.castShadow = true; mesh.receiveShadow = true;
+  const g = new THREE.Group(); g.add(mesh);
+  return { group: g, L, B, top: 14, draft: 4, deckY: 1, aa: [], funnelPos: [0, 10, 0] };
+}
+
 export function buildAux({ L = 150, B = 20, kind = 'oiler' } = {}) {
   const b = new Builder(); const C = US; const aa = [];
+  if (kind === 'tender' || kind === 'minelayer') {
+    // 水上機母艦（カーチス・タンジール）: 後部に水上機用クレーンと飛行甲板／敷設艦（オグララ）: 古い客船改造、高い船体と2本煙突
+    const h2 = hull(b, { L, B, draft: 6.5, fb: { bow: 10, mid: 8, stern: 8 }, colors: C, deckColor: C.deck, bowStart: 0.74, sternW: 0.62 });
+    if (kind === 'tender') {
+      b.box(B * 0.75, 6, L * 0.3, C.sup, 0, 11, L * 0.2);
+      b.box(B * 0.55, 3, L * 0.1, C.sup, 0, 15.5, L * 0.26);
+      b.box(B * 0.3, 0.7, 0.2, '#141618', 0, 15.8, L * 0.31 + 0.1);
+      funnel(b, 0, L * 0.02, 14, 9, 2.4, 3.2, C.sup);
+      tripod(b, 0, L * 0.18, 17, 12, 1.6, C.sup, C.top, 'pole');
+      for (const s2 of [1, -1]) { b.cyl(0.7, 0.8, 12, 8, C.sup, s2 * B * 0.3, 14, -L * 0.22); b.between([s2 * B * 0.3, 19.5, -L * 0.22], [s2 * B * 0.42, 22, -L * 0.38], 0.35, C.sup, 4); }
+      b.box(B * 0.8, 0.6, L * 0.28, C.deck, 0, 8.6, -L * 0.3); // 後部の水上機甲板
+    } else {
+      b.box(B * 0.8, 5, L * 0.5, C.sup, 0, 10.5, L * 0.02);
+      b.box(B * 0.6, 3, L * 0.14, C.sup, 0, 14.5, L * 0.18);
+      for (let i = 0; i < 14; i++) for (const s2 of [1, -1]) b.box(0.1, 0.9, 1.4, '#1a1c1e', s2 * B * 0.401, 10.5, -L * 0.2 + i * L * 0.032);
+      for (const f of [0.06, -0.08]) funnel(b, 0, f * L, 13, 8, 1.8, 2.4, C.sup);
+      for (const f of [0.28, -0.3]) tripod(b, 0, f * L, 8, 14, 1.4, C.sup, C.top, 'pole');
+    }
+    aa.push([B * 0.3, 12, 0], [-B * 0.3, 12, 0]);
+    const mesh = b.build(MAT.ship); mesh.castShadow = true;
+    const g = new THREE.Group(); g.add(mesh);
+    return { group: g, L, B, top: 32, draft: 6.5, deckY: 8, aa, funnelPos: [0, 22, 0] };
+  }
   const h = hull(b, { L, B, draft: 7, fb: { bow: 9, mid: 6, stern: 7 }, colors: C, deckColor: C.deck, bowStart: 0.72, sternW: 0.6 });
   if (kind === 'target') {
     b.box(B * 0.6, 4, L * 0.5, C.sup, 0, 8, 0);
