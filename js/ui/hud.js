@@ -77,13 +77,14 @@ export class HUD {
     if (!aim) return;
     const [x, y] = aim;
     c.strokeStyle = ORANGE; c.lineWidth = 1.5; c.globalAlpha = 0.9;
-    c.beginPath(); c.arc(x, y, 46, 0, Math.PI * 2); c.stroke();
+    // 後方視点で機体に重ならないよう小さめに。下向きの線は短く（機体の方へ伸ばさない）
+    c.beginPath(); c.arc(x, y, 32, 0, Math.PI * 2); c.stroke();
     c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.stroke();
     c.beginPath();
-    c.moveTo(x - 70, y); c.lineTo(x - 12, y); c.moveTo(x + 12, y); c.lineTo(x + 70, y);
-    c.moveTo(x, y - 70); c.lineTo(x, y - 12); c.moveTo(x, y + 12); c.lineTo(x, y + 70);
+    c.moveTo(x - 50, y); c.lineTo(x - 10, y); c.moveTo(x + 10, y); c.lineTo(x + 50, y);
+    c.moveTo(x, y - 50); c.lineTo(x, y - 10); c.moveTo(x, y + 10); c.lineTo(x, y + 22);
     c.stroke();
-    for (const r of [23]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.setLineDash([3, 5]); c.stroke(); c.setLineDash([]); }
+    for (const r of [16]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.setLineDash([3, 4]); c.stroke(); c.setLineDash([]); }
     c.globalAlpha = 1;
     // 見越し照準（前方の敵機）
     let best = null, ba = 0.35;
@@ -121,7 +122,7 @@ export class HUD {
     }
     // 画面外なら画面の縁で止める
     const ex = clamp(sp[0], 4, this.W - 4), ey = clamp(sp[1], 4, this.H - 4);
-    const y0 = y + 14;
+    const y0 = y + 24;
     if (ey > y0 + 4 || Math.abs(ex - x) > 4) {
       c.strokeStyle = 'rgba(110,255,120,0.85)'; c.lineWidth = 2; c.setLineDash([6, 6]); // 爆弾ボタンと同じ緑
       c.beginPath(); c.moveTo(x, y0); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);

@@ -424,7 +424,7 @@ export class Game {
       pl.model.userData.prop.visible = true;
     } else {
       const dist = this.camMode === 'far' ? 45 : 13.5;
-      const height = this.camMode === 'far' ? 10 : 4.2;
+      const height = this.camMode === 'far' ? 10 : 5.4; // 機体を画面の下寄りに置き、照準と重ならないように
       const back = target.fwd.clone().multiplyScalar(-dist).applyAxisAngle(target.up, this.orbit.yaw);
       const desired = target.pos.clone().add(back).addScaledVector(target.up, height + this.orbit.pitch * dist);
       if (!this.camPos) this.camPos = desired.clone();
@@ -434,7 +434,7 @@ export class Game {
       if (this.camPos.y < gh) this.camPos.y = gh;
       cam.position.copy(this.camPos);
       cam.up.lerp(target.up, 1 - Math.exp(-dt * 4)).normalize();
-      cam.lookAt(target.pos.clone().addScaledVector(target.fwd, 25));
+      cam.lookAt(target.pos.clone().addScaledVector(target.fwd, 45));
     }
     // 速度に応じて視野を広げ、高速時はわずかに揺らす
     const v = target.vel.length();
