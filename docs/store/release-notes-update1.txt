@@ -1,5 +1,6 @@
 <ja-JP>
 ・史実モードを追加：当日の流れ（ト連送〜第二次攻撃隊〜帰投）を再現。零戦は史実の武装
+・当日のタイムラインを追加：発艦・集合から「トラ・トラ・トラ」、帰投までを地図で再生
 ・史実解説を追加（機体・艦艇・当日の経過）
 ・機動部隊を空母6隻の編成に。米艦隊・飛行場の配置を史実に近づけ、P-36・SBDを追加
 ・機体の模型を改良（P-40の機首、九九艦爆のダイブブレーキなど）
@@ -8,7 +9,8 @@
 </ja-JP>
 <en-US>
 - New Historical mode: follow the day from "To, to, to" to the second wave and the recall, with the Zero's historical guns
-- New History notes on aircraft, ships and the timeline
+- New Timeline: watch the strike on a map, from launch and form-up to "Tora! Tora! Tora!" and the return
+- New History notes on aircraft and ships
 - All six carriers of the Striking Force; US ships and airfields closer to history, with P-36s and SBDs
 - Improved aircraft models (P-40 nose, Val dive brakes and more)
 - Clearer gunsight and bomb-fall line
