@@ -3,10 +3,12 @@ import { Game } from './game.js';
 import { Audio } from './audio.js';
 import { t, setLang, applyHTML, LANG } from './i18n.js';
 import { isTouchDevice } from './touch.js';
+import { Timeline } from './timeline.js';
 
 const $ = (id) => document.getElementById(id);
 const audio = new Audio();
 let game = null;
+let timeline = null; // 史実タイムライン（初めて開くときに作る）
 const Ads = window.Ads;
 const cap = window.Capacitor;
 const isApp = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -28,7 +30,7 @@ Ads.onResume = () => { if (audio.ctx && document.visibilityState === 'visible' &
 const shown = (id) => !$(id).classList.contains('hidden');
 // バナーはタイトル・あそびかた・ポーズ・結果画面だけ（プレイ中は出さない）
 function syncBanner() {
-  const menu = !game || shown('title') || shown('pause') || shown('result') || shown('help') || shown('histdoc');
+  const menu = !game || shown('title') || shown('pause') || shown('result') || shown('help') || shown('histdoc') || shown('timeline');
   Ads.setBanner(menu);
 }
 
@@ -195,6 +197,11 @@ document.addEventListener('click', (e) => {
     game.state = 'play'; game.lastFrame = performance.now(); if (audio.ctx) audio.ctx.resume();
   } else if (id === 'histDocBtn') { $('histdoc').classList.remove('hidden'); syncBanner(); }
   else if (id === 'histdocClose') { $('histdoc').classList.add('hidden'); syncBanner(); }
+  else if (id === 'tlBtn' || id === 'histdocTl') {
+    $('histdoc').classList.add('hidden');
+    if (!timeline) { timeline = new Timeline($('timeline')); timeline.onClose = syncBanner; }
+    timeline.open(); syncBanner();
+  }
 });
 $('rsAkagi').onclick = () => { hideReward(); game.respawn(); };
 $('rsReward').onclick = async () => {

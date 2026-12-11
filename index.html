@@ -25,6 +25,7 @@
     <div id="loading" class="loading hidden"><div class="bar"><div id="loadbar"></div></div><div id="loadmsg"></div></div>
     <button id="histBtn" class="btn hist-btn" data-i18n="histStart">史実モード</button>
     <button id="howBtn" class="btn sub-btn" data-i18n="how">遊び方</button>
+    <button id="tlBtn" class="linkbtn histdoc-link" data-i18n="tlOpen">▶ 当日のタイムライン（発艦から帰投まで）</button>
     <button id="histDocBtn" class="linkbtn histdoc-link" data-i18n="histDoc">史実解説（機体・艦艇・当日の経過）</button>
     <div id="playLinkBox" class="playlink" hidden><a id="playLink" href="https://play.google.com/store/apps/details?id=jp.techgym.zero" target="_blank" rel="noopener" data-i18n="playLink">▶ Android アプリ版（Google Play）</a><small data-i18n="playTm">Google Play および Google Play ロゴは Google LLC の商標です。</small></div>
     <div class="appinfo"><span id="appVersion"></span><a id="privacyLink" href="https://techgym.jp/privacy-policy/" target="_blank" rel="noopener" data-i18n="privacy">プライバシーポリシー</a><button id="adPrivacy" class="linkbtn" hidden data-i18n="adSettings">広告の設定</button><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="osm-credit">© OpenStreetMap contributors</a></div>
@@ -96,6 +97,8 @@
   </div>
 </div>
 
+<div id="timeline" class="screen hidden"></div>
+
 <div id="histdoc" class="screen hidden">
   <div class="panel help" data-i18n="histdocBody">
     <h2>史実解説 — 真珠湾攻撃</h2>
@@ -142,6 +145,7 @@
       <li>機数は大幅に減らしている。艦艇・機体の模型は簡略化した形状。</li>
       <li>もしもモードの零戦は20mm機銃のみ・弾数無限（史実モードは史実どおり7.7mm×2・20mm×2、弾数制限あり）。</li>
     </ul>
+    <button class="btn" id="histdocTl">タイムラインで見る</button>
     <button class="btn" id="histdocClose">閉じる</button>
   </div>
 </div>
