@@ -8,11 +8,11 @@
 ・着艦ボタンが出ない／海に落ちる不具合を修正
 </ja-JP>
 <en-US>
-- New Historical mode: follow the day from "To, to, to" to the second wave and the recall, with the Zero's historical guns
-- New Timeline: watch the strike on a map, from launch and form-up to "Tora! Tora! Tora!" and the return
+- New Historical mode: the day from "To, to, to" to the recall, with the Zero's real guns
+- New Timeline: the strike on a map, from launch to "Tora! Tora! Tora!" and the return
 - New History notes on aircraft and ships
 - All six carriers of the Striking Force; US ships and airfields closer to history, with P-36s and SBDs
-- Improved aircraft models (P-40 nose, Val dive brakes and more)
+- Better aircraft models (P-40 nose, Val dive brakes)
 - Clearer gunsight and bomb-fall line
 - Fixed the Land button not appearing and landing in the sea
 </en-US>
