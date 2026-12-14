@@ -1,0 +1,7 @@
+{
+  "_note": "Google Play に登録済みの各言語のアプリ名（フィーチャーグラフィックに入れる）。null の言語はフィーチャーグラフィックを作らない。登録済みの文字列をそのまま入れること。",
+  "ja-JP": "零戦 真珠湾攻撃 - 3D戦闘機シューティング",
+  "en-US": "Zero: Pearl Harbor Air Combat",
+  "es-419": null, "pt-BR": null, "de-DE": null, "fr-FR": null, "it-IT": null, "ko-KR": null,
+  "zh-TW": null, "id": null, "ru-RU": null, "vi": null, "tr-TR": null, "th": null, "ar": null
+}

@@ -1,0 +1,18 @@
+{
+  "_note": "Google Play のスクリーンショット用キャプション（1枚1文）。順番は raw/<lang>-1..5.jpg に対応: 1 赤城から発艦 / 2 真珠湾へ / 3 急降下爆撃 / 4 空戦 / 5 勝利条件",
+  "ja-JP": ["空母赤城から発艦", "実際の地図で再現した真珠湾へ", "赤い◇が出たら爆弾投下", "迫る米軍機を撃ち落とせ", "戦艦8隻・空母3隻を撃沈せよ"],
+  "en-US": ["Take off from the carrier Akagi", "Fly to Pearl Harbor, built from real map data", "Drop your bomb when the red ◇ appears", "Shoot down US fighters", "Sink 8 battleships and 3 carriers"],
+  "es-419": ["Despega del portaaviones Akagi", "Vuela a Pearl Harbor, recreado con mapas reales", "Suelta la bomba cuando aparezca el ◇ rojo", "Derriba a los cazas estadounidenses", "Hunde 8 acorazados y 3 portaaviones"],
+  "pt-BR": ["Decole do porta-aviões Akagi", "Voe até Pearl Harbor, recriado com mapas reais", "Solte a bomba quando o ◇ vermelho aparecer", "Derrube os caças americanos", "Afunde 8 encouraçados e 3 porta-aviões"],
+  "de-DE": ["Starte vom Flugzeugträger Akagi", "Flieg nach Pearl Harbor – nach echten Kartendaten", "Wirf die Bombe, sobald das rote ◇ erscheint", "Schieß die US-Jäger ab", "Versenke 8 Schlachtschiffe und 3 Träger"],
+  "fr-FR": ["Décollez du porte-avions Akagi", "Cap sur Pearl Harbor, recréé d'après de vraies cartes", "Larguez la bombe quand le ◇ rouge apparaît", "Abattez les chasseurs américains", "Coulez 8 cuirassés et 3 porte-avions"],
+  "it-IT": ["Decolla dalla portaerei Akagi", "Vola su Pearl Harbor, ricreata da mappe reali", "Sgancia la bomba quando appare il ◇ rosso", "Abbatti i caccia americani", "Affonda 8 corazzate e 3 portaerei"],
+  "ko-KR": ["항공모함 아카기에서 이륙", "실제 지도로 재현한 진주만으로", "빨간 ◇가 뜨면 폭탄 투하", "미군 전투기를 격추하라", "전함 8척과 항공모함 3척을 격침하라"],
+  "zh-TW": ["從航空母艦赤城起飛", "飛向以真實地圖重現的珍珠港", "紅色◇出現時投下炸彈", "擊落美軍戰鬥機", "擊沉8艘戰艦與3艘航空母艦"],
+  "id": ["Lepas landas dari kapal induk Akagi", "Terbang ke Pearl Harbor yang dibuat dari peta asli", "Jatuhkan bom saat ◇ merah muncul", "Tembak jatuh pesawat tempur AS", "Tenggelamkan 8 kapal tempur dan 3 kapal induk"],
+  "ru-RU": ["Взлетайте с авианосца «Акаги»", "Летите к Пёрл-Харбору, созданному по картам", "Сбрасывайте бомбу, когда появится красный ◇", "Сбивайте американские истребители", "Потопите 8 линкоров и 3 авианосца"],
+  "vi": ["Cất cánh từ tàu sân bay Akagi", "Bay đến Trân Châu Cảng dựng từ bản đồ thật", "Thả bom khi ◇ đỏ xuất hiện", "Bắn hạ tiêm kích Mỹ", "Đánh chìm 8 thiết giáp hạm và 3 tàu sân bay"],
+  "tr-TR": ["Akagi uçak gemisinden havalan", "Gerçek harita verisiyle yapılan Pearl Harbor'a uç", "Kırmızı ◇ belirince bombayı bırak", "ABD avcı uçaklarını düşür", "8 zırhlı ve 3 uçak gemisi batır"],
+  "th": ["ขึ้นบินจากเรือบรรทุกเครื่องบินอากางิ", "บินสู่เพิร์ลฮาร์เบอร์ที่สร้างจากแผนที่จริง", "ทิ้งระเบิดเมื่อ ◇ สีแดงปรากฏ", "ยิงเครื่องบินขับไล่สหรัฐฯ ให้ตก", "จมเรือประจัญบาน 8 ลำและเรือบรรทุกเครื่องบิน 3 ลำ"],
+  "ar": ["أقلع من حاملة الطائرات أكاغي", "حلّق إلى بيرل هاربر المصمَّم من خرائط حقيقية", "ألقِ القنبلة عندما يظهر ◇ الأحمر", "أسقط المقاتلات الأمريكية", "أغرق 8 بوارج و3 حاملات طائرات"]
+}
