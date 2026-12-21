@@ -1,6 +1,6 @@
 // ヘッドアップ表示・ミニマップ
 import * as THREE from 'three';
-import { t, nm } from '../i18n.js';
+import { t, nm, fontStack } from '../i18n.js';
 import { TERRAIN, ROUTE_WEST, KAHUKU_START, LANDMARKS } from '../world/geo.js';
 import { predictImpact } from '../sim/weapons.js';
 import { clamp, fmtTime } from '../util.js';
@@ -43,7 +43,7 @@ export class HUD {
 
   text(s, x, y, color = WHITE, size = 14, align = 'left', bold = false) {
     const c = this.ctx;
-    c.font = `${bold ? '800' : '600'} ${size}px "Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif`;
+    c.font = `${bold ? '800' : '600'} ${size}px ${fontStack()}`;
     c.textAlign = align; c.textBaseline = 'middle';
     c.lineJoin = 'round'; c.lineWidth = 3.5; c.strokeStyle = 'rgba(0,0,0,0.8)'; c.strokeText(s, x, y);
     c.fillStyle = color; c.fillText(s, x, y);
@@ -324,34 +324,44 @@ export class HUD {
   drawObjectives() {
     const g = this.game, c = this.ctx, W = this.W;
     if (this.compact) {
-      const pw = this.portrait ? 178 : 212, f1 = this.portrait ? 17 : 20, f2 = this.portrait ? 16 : 19;
+      const f1 = this.portrait ? 17 : 20, f2 = this.portrait ? 16 : 19;
+      const l1 = g.hist ? t('戦艦 {a}/8', { a: g.stats.bbSunk }) : t('戦艦 {a}/8  空母 {b}/3', { a: g.stats.bbSunk, b: g.stats.cvSunk });
+      const l2 = g.hist ? t('地上撃破 {g}  撃墜 {k}', { g: g.stats.ground, k: g.stats.kills }) : t('米軍機 {n}', { n: g.usRemaining() });
+      // 言語によって文字列の長さが違うので、文字幅に合わせて枠を広げる
+      c.font = `800 ${f1}px ${fontStack()}`; let tw = c.measureText(l1).width;
+      c.font = `800 ${f2}px ${fontStack()}`; tw = Math.max(tw, c.measureText(l2).width);
+      const pw = Math.max(this.portrait ? 178 : 212, Math.ceil(tw) + 24);
       const x = W - pw, y = this.portrait ? 18 : 20;
       c.fillStyle = 'rgba(10,12,10,0.3)'; c.fillRect(x - 9, y - 15, pw, this.portrait ? 54 : 66);
       if (g.hist) {
         // 史実モード: 攻撃隊全体の戦艦戦果と、自分の地上撃破・撃墜
-        this.text(t('戦艦 {a}/8', { a: g.stats.bbSunk }), x, y, WHITE, f1, 'left', true);
-        this.text(t('地上撃破 {g}  撃墜 {k}', { g: g.stats.ground, k: g.stats.kills }), x, y + (this.portrait ? 23 : 28), '#ffd27a', f2, 'left', true);
+        this.text(l1, x, y, WHITE, f1, 'left', true);
+        this.text(l2, x, y + (this.portrait ? 23 : 28), '#ffd27a', f2, 'left', true);
         return;
       }
-      this.text(t('戦艦 {a}/8  空母 {b}/3', { a: g.stats.bbSunk, b: g.stats.cvSunk }), x, y, WHITE, f1, 'left', true);
-      this.text(t('米軍機 {n}', { n: g.usRemaining() }), x, y + (this.portrait ? 23 : 28), '#ffb0a0', f2, 'left', true);
+      this.text(l1, x, y, WHITE, f1, 'left', true);
+      this.text(l2, x, y + (this.portrait ? 23 : 28), '#ffb0a0', f2, 'left', true);
       return;
     }
-    const x = W - 178, y = 14;
-    c.fillStyle = 'rgba(10,12,10,0.35)'; c.fillRect(x - 10, y, 174, 118);
     const bb = g.stats.bbSunk, cv = g.stats.cvSunk;
-    if (g.hist) {
-      this.text(t('戦艦 撃沈・着底 {n} / 8', { n: bb }), x, y + 16, WHITE, 15);
-      this.text(t('地上撃破 {g}', { g: g.stats.ground }), x, y + 38, '#ffd27a', 15);
-      this.text(t('撃墜 {k}', { k: g.stats.kills }), x, y + 62, '#ddd', 13);
-      this.text(t('戦果 {s} 点   {t}', { s: g.stats.score, t: fmtTime(g.missionTime) }), x, y + 84, '#ddd', 13);
-      return;
-    }
-    this.text(t('戦艦撃沈   {n} / 8', { n: bb }), x, y + 16, bb >= 8 ? GREEN : WHITE, 15);
-    this.text(t('空母撃沈   {n} / 3', { n: cv }), x, y + 38, cv >= 3 ? GREEN : WHITE, 15);
-    this.text(t('撃墜 {k}  地上撃破 {g}', { k: g.stats.kills, g: g.stats.ground }), x, y + 62, '#ddd', 13);
-    this.text(t('戦果 {s} 点   {t}', { s: g.stats.score, t: fmtTime(g.missionTime) }), x, y + 84, '#ddd', 13);
-    this.text(t('米軍機 残存 {n} / 400', { n: g.usRemaining() }), x, y + 104, '#ffb0a0', 13);
+    const rows = g.hist ? [
+      [t('戦艦 撃沈・着底 {n} / 8', { n: bb }), WHITE, 15, 16],
+      [t('地上撃破 {g}', { g: g.stats.ground }), '#ffd27a', 15, 38],
+      [t('撃墜 {k}', { k: g.stats.kills }), '#ddd', 13, 62],
+      [t('戦果 {s} 点   {t}', { s: g.stats.score, t: fmtTime(g.missionTime) }), '#ddd', 13, 84],
+    ] : [
+      [t('戦艦撃沈   {n} / 8', { n: bb }), bb >= 8 ? GREEN : WHITE, 15, 16],
+      [t('空母撃沈   {n} / 3', { n: cv }), cv >= 3 ? GREEN : WHITE, 15, 38],
+      [t('撃墜 {k}  地上撃破 {g}', { k: g.stats.kills, g: g.stats.ground }), '#ddd', 13, 62],
+      [t('戦果 {s} 点   {t}', { s: g.stats.score, t: fmtTime(g.missionTime) }), '#ddd', 13, 84],
+      [t('米軍機 残存 {n} / 400', { n: g.usRemaining() }), '#ffb0a0', 13, 104],
+    ];
+    // 言語によって文字列の長さが違うので、文字幅に合わせて枠を広げる
+    let tw = 0;
+    for (const [s, , sz] of rows) { c.font = `600 ${sz}px ${fontStack()}`; tw = Math.max(tw, c.measureText(s).width); }
+    const bw = Math.max(174, Math.ceil(tw) + 20), x = W - bw - 4, y = 14;
+    c.fillStyle = 'rgba(10,12,10,0.35)'; c.fillRect(x - 10, y, bw, 118);
+    for (const [s, col, sz, dy] of rows) this.text(s, x, y + dy, col, sz);
   }
 
   drawMinimap() {
@@ -424,7 +434,7 @@ export class HUD {
       const col = m.kind === 'big' ? '#ffe08a' : m.kind === 'bad' ? '#ff7a6a' : m.kind === 'info' ? '#a8dcff' : '#ffffff';
       const size = this.portrait ? (m.kind === 'big' ? 16 : 14) : this.compact ? (m.kind === 'big' ? 18 : 15) : (m.kind === 'big' ? 26 : 20);
       const c = this.ctx;
-      c.font = `900 ${size}px "Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif`;
+      c.font = `900 ${size}px ${fontStack()}`;
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.85)'; c.strokeText(m.text, mx, y);
       c.fillStyle = col; c.fillText(m.text, mx, y);

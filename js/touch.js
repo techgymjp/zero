@@ -9,7 +9,7 @@ export class TouchControls {
     this.input = input;
     input.touch = { active: true, pitch: 0, roll: 0, mg: false, boost: false };
     const root = document.createElement('div');
-    root.id = 'touch';
+    root.id = 'touch'; root.dir = 'ltr'; // ボタン配置はアラビア語（右から左）でも左右を入れ替えない
     root.innerHTML = `
       <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
       <div id="tbtns">
@@ -21,7 +21,7 @@ export class TouchControls {
           <button data-hold="boost" class="tb boost">${t('加速')}</button>
         </div>
       </div>
-      <button data-key="KeyL" class="tb land" id="landBtn">${t('着艦') === '着艦' ? '着艦' : 'Land'}</button>
+      <button data-key="KeyL" class="tb land" id="landBtn">${t('着艦ボタン') === '着艦ボタン' ? '着艦' : t('着艦ボタン')}</button>
       <button data-key="KeyP" class="tb pause" aria-label="一時停止">Ⅱ</button>
       <div id="mapTap"></div>`;
     document.body.appendChild(root);

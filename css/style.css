@@ -168,3 +168,26 @@ body:not(.touch) .touch-only { display: none !important; }
   .tl-qa p, .tl-ev li { font-size: 12.5px; }
 }
 @media (max-width: 600px) { .tl-head h2 { font-size: 15px; } .tl-cap { font-size: 12.5px; } .tl-b { padding: 5px 9px; font-size: 13px; } .tl-clock { font-size: 12px; } }
+/* 言語の選択（15 言語） */
+.langsw select { font-family: inherit; font-size: 14px; color: #f1ead6; background: rgba(0,0,0,0.35); border: 1px solid var(--gold); padding: 4px 10px; cursor: pointer; }
+.langsw select option { color: #000; }
+/* 言語ごとの書体: 漢字はその言語の字形に。ラテン文字・キリル文字・ベトナム語は欧文の書体で */
+html:not(:lang(ja)) body { font-family: Georgia, "Noto Serif", "Times New Roman", serif; }
+html:lang(zh-TW) body { font-family: "PingFang TC", "Noto Serif TC", "Noto Serif CJK TC", "Noto Sans TC", "Microsoft JhengHei", serif; }
+html:lang(ko) body { font-family: "Apple SD Gothic Neo", "Noto Serif KR", "Noto Serif CJK KR", "Noto Sans KR", "Malgun Gothic", serif; }
+html:lang(th) body { font-family: "Noto Serif Thai", "Noto Sans Thai", "Thonburi", "Leelawadee UI", "Tahoma", serif; }
+html:lang(ar) body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", "Tahoma", serif; }
+/* タイトルロゴ「零戦」は日本語の書体のまま */
+#title h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif; }
+/* アラビア文字・タイ文字は字間を空けるとつながりが崩れる */
+html:lang(ar) *, html:lang(th) * { letter-spacing: 0 !important; }
+/* 右から左: 箇条書きの字下げを右側に */
+html[dir="rtl"] .help ul { padding-right: 1.4em; padding-left: 0; }
+html[dir="rtl"] .tl-tm { direction: ltr; }
+/* 結果画面: 長い言語でも下のボタンが画面外に出ないように */
+#result { overflow-y: auto; align-items: safe center; }
+@media (max-height: 560px) and (orientation: landscape) {
+  #resTitle { font-size: 20px; margin-bottom: 6px; }
+  #result .rank { font-size: 18px; margin: 2px 0; }
+  #resBody { font-size: 13px; line-height: 1.5; margin-bottom: 6px; }
+}

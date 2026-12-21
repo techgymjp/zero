@@ -1,7 +1,7 @@
 // エントリーポイント・画面遷移・アプリ（Android）対応
 import { Game } from './game.js';
 import { Audio } from './audio.js';
-import { t, setLang, applyHTML, LANG } from './i18n.js';
+import { t, setLang, applyHTML, LANG, LANGS } from './i18n.js';
 import { isTouchDevice } from './touch.js';
 import { Timeline } from './timeline.js';
 
@@ -255,7 +255,8 @@ ui.syncBgm = () => syncLabels();
 $('bgmBtn').onclick = () => { game.music.toggle(); syncLabels(); };
 
 // ---- タイトル画面 ----
-for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => setLang(b.dataset.lang);
+// 言語の選択（端末の言語で自動選択。?lang=xx でも選べる）
+{ const sel = $('langSel'); sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join(''); sel.value = LANG; sel.onchange = () => setLang(sel.value); }
 // ヘルプの閉じるボタンは言語切替で作り直されるため委譲で処理
 document.addEventListener('click', (e) => { if (e.target && e.target.id === 'helpClose') ui.toggleHelp(); });
 document.addEventListener('langchange', () => syncLabels());

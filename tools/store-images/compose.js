@@ -7,6 +7,9 @@ const dir = __dirname, root = path.resolve(dir, '../..');
 const caps = JSON.parse(fs.readFileSync(path.join(dir, 'captions.json'), 'utf8'));
 const titles = JSON.parse(fs.readFileSync(path.join(dir, 'titles.json'), 'utf8'));
 const only = process.argv.slice(2);
+// ストアの言語コード → ゲームの言語コード
+const GAME = { 'ja-JP': 'ja', 'en-US': 'en', 'es-419': 'es', 'pt-BR': 'pt', 'de-DE': 'de', 'fr-FR': 'fr', 'it-IT': 'it', 'ko-KR': 'ko',
+  'zh-TW': 'zh-TW', id: 'id', 'ru-RU': 'ru', vi: 'vi', 'tr-TR': 'tr', th: 'th', ar: 'ar' };
 const FONT = {
   ja: "'Noto Serif CJK JP'", ko: "'Noto Serif CJK KR'", zh: "'Noto Serif CJK TC'",
   th: "'Noto Serif Thai'", ar: "'Noto Naskh Arabic'",
@@ -16,7 +19,7 @@ const img = (f) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(dir, 'r
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 function shotHTML(loc, i, cap) {
-  const raw = loc === 'ja-JP' ? `ja-${i}.jpg` : `en-${i}.jpg`; // 日本語以外は英語版のゲーム画面
+  const raw = `${GAME[loc]}-${i}.jpg`; // その言語のゲーム画面（raw/ に撮ったもの）
   const rtl = loc === 'ar';
   return `<!doctype html><html lang="${loc}" dir="${rtl ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>
   html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:linear-gradient(#1c2128,#0d1013);}
