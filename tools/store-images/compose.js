@@ -31,6 +31,11 @@ function shotHTML(loc, i, cap) {
   </style><div class="bar"></div><div class="cap" id="c">${esc(cap)}</div><div class="frame"><img src="${img(raw)}"></div>
 </html>`;
 }
+// タイトルはコロンの後で改行し、「作品名」と「説明」の2行に分ける
+function titleHTML(title) {
+  const m = title.match(/^(.+?(?:：|\s?:))\s*(.+)$/);
+  return m ? `<span style="font-size:1.3em">${esc(m[1])}</span><br>${esc(m[2])}` : esc(title);
+}
 function featureHTML(loc, title) {
   const rtl = loc === 'ar';
   return `<!doctype html><html lang="${loc}" dir="${rtl ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>
@@ -38,10 +43,10 @@ function featureHTML(loc, title) {
   img{position:absolute;inset:0;width:1024px;height:500px;object-fit:cover}
   .shade{position:absolute;inset:0;background:linear-gradient(${rtl ? 'to left' : 'to right'},rgba(8,10,12,.92) 0,rgba(8,10,12,.8) 40%,rgba(8,10,12,0) 70%)}
   .bar{position:absolute;top:0;left:0;right:0;height:6px;background:#c8202a}
-  .t{position:absolute;top:50%;transform:translateY(-50%);${rtl ? 'right' : 'left'}:48px;width:540px;max-height:400px;
+  .t{position:absolute;top:50%;transform:translateY(-50%);${rtl ? 'right' : 'left'}:48px;width:640px;max-height:400px;
     font-family:${font(loc)};font-weight:700;color:#f6eedb;line-height:1.2;text-shadow:0 3px 10px rgba(0,0,0,.8)}
   </style><img src="${img('feature-bg.jpg')}"><div class="shade"></div><div class="bar"></div>
-  <div class="t" id="t">${esc(title)}</div></html>`;
+  <div class="t" id="t">${titleHTML(title)}</div></html>`;
 }
 
 // 文字が枠に収まるまで小さくする（フォントの読み込み後に測る）
@@ -72,7 +77,7 @@ async function fit(page, id, start, min, padY) {
     if (titles[loc]) {
       const f = await b.newPage({ viewport: { width: 1024, height: 500 } });
       await f.setContent(featureHTML(loc, titles[loc]), { waitUntil: 'load' });
-      await fit(f, 't', 58, 30, 0);
+      await fit(f, 't', 58, 22, 0);
       await f.screenshot({ path: path.join(out, 'featureGraphic.png') });
       await f.close();
     } else console.log(`${loc}: titles.json にタイトルがないため featureGraphic は作らない`);
