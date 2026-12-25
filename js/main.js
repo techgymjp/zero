@@ -222,12 +222,13 @@ $('againBtn').onclick = () => withInterstitial(() => {
   try { sessionStorage.setItem('zero.autostart', mode); } catch (e) {}
   location.reload();
 });
-// シェアで紹介するページ
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-zero/';
+// シェアで紹介するページ（Web 版のゲーム。GitHub Pages で公開）
+const SHARE_URL = 'https://techgymjp.github.io/zero/';
 $('shareBtn').onclick = async () => {
   const r = ui.lastScore || { bb: 0, cv: 0, s: 0 };
   const text = (r.hist ? t('『零戦 真珠湾攻撃』史実モードで出撃！ 戦艦 {bb}/8 撃沈・着底、戦果 {s} 点', { bb: r.bb, s: r.s }) : t('『零戦 真珠湾攻撃』で戦艦 {bb}/8・空母 {cv}/3 を撃沈！ 戦果 {s} 点', { bb: r.bb, cv: r.cv, s: r.s }))
-    + (r.revives ? ` (${t('その場で復活')} ${r.revives})` : '');
+    + (r.revives ? ` (${t('その場で復活')} ${r.revives})` : '')
+    + ' #techgym'; // 全言語共通のハッシュタグ
   const url = SHARE_URL;
   try {
     if (isApp && cap.Plugins.Share) await cap.Plugins.Share.share({ text, url });
